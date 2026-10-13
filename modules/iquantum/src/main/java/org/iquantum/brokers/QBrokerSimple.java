@@ -8,15 +8,17 @@
 package org.iquantum.brokers;
 
 import org.iquantum.backends.quantum.QNode;
-import org.iquantum.core.SimEntity;
-import org.iquantum.core.SimEvent;
-import org.iquantum.core.iQuantum;
-import org.iquantum.core.iQuantumTags;
+import org.cloudbus.cloudsim.core.SimEntity;
+import org.cloudbus.cloudsim.core.SimEvent;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.cloudbus.cloudsim.core.CloudActionTags;
+import org.iquantum.core.QuantumSim;
+import org.iquantum.core.QuantumTags;
 import org.iquantum.datacenters.QDatacenterCharacteristics;
 import org.iquantum.lists.QNodeList;
 import org.iquantum.lists.QTaskList;
 import org.iquantum.tasks.QTask;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -133,32 +135,32 @@ public class QBrokerSimple extends QBroker {
 
     @Override
     public void startEntity() {
-        Log.printConcatLine(getName(), " is starting...");
-        schedule(getId(), 0, iQuantumTags.QRESOURCE_CHARACTERISTICS_REQUEST);
+        Log.printlnConcat(getName(), " is starting...");
+        schedule(getId(), 0, QuantumTags.QRESOURCE_CHARACTERISTICS_REQUEST);
     }
 
     @Override
     public void processEvent(SimEvent ev) {
         switch (ev.getTag()) {
             // Resource characteristics request
-            case iQuantumTags.QRESOURCE_CHARACTERISTICS_REQUEST:
+            case QuantumTags.QRESOURCE_CHARACTERISTICS_REQUEST:
                 processQResourceCharacteristicsRequest(ev);
                 break;
 
             // Resource characteristics request, but not create VM like classical datacenter
-            case iQuantumTags.QRESOURCE_CHARACTERISTICS:
+            case QuantumTags.QRESOURCE_CHARACTERISTICS:
                 processQDatacenterCharacteristics(ev);
                 break;
             // QTask submit
-            case iQuantumTags.QTASK_SUBMIT_READY:
+            case QuantumTags.QTASK_SUBMIT_READY:
                 processQTaskSubmit(ev);
                 break;
             // QTask return event
-            case iQuantumTags.QTASK_RETURN:
+            case QuantumTags.QTASK_RETURN:
                 processQTaskReturn(ev);
                 break;
             // if the simulation finishes
-            case iQuantumTags.END_OF_SIMULATION:
+            case CloudActionTags.END_OF_SIMULATION:
                 shutdownEntity();
                 break;
             // other unknown tags are processed by this method
@@ -175,14 +177,14 @@ public class QBrokerSimple extends QBroker {
     }
 
     protected void processQResourceCharacteristicsRequest(SimEvent ev) {
-        setDatacenterIdsList(iQuantum.getQuantumResourceList());
+        setDatacenterIdsList(QuantumSim.getQuantumResourceList());
         setDatacenterCharacteristicsList(new HashMap<Integer, QDatacenterCharacteristics>());
 
-        Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": Quantum Resource List received with ",
+        Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": Quantum Resource List received with ",
                 getDatacenterIdsList().size(), " resource(s)");
 
         for (Integer datacenterId : getDatacenterIdsList()) {
-            sendNow(datacenterId, iQuantumTags.QRESOURCE_CHARACTERISTICS, getId());
+            sendNow(datacenterId, QuantumTags.QRESOURCE_CHARACTERISTICS, getId());
         }
     }
 
@@ -209,7 +211,7 @@ public class QBrokerSimple extends QBroker {
         int qDatacenter = data[0];
         int qNodeId = 0;
         List<QTask> submittedQTasks = new ArrayList<QTask>();
-        Log.printConcatLine(iQuantum.clock(), ": ", getName(), " : Started scheduling all QTasks to QDatacenter #", qDatacenter);
+        Log.printlnConcat(CloudSim.clock(), ": ", getName(), " : Started scheduling all QTasks to QDatacenter #", qDatacenter);
 
         List<? extends QNode> qNodeList = getQDatacenterCharacteristicsList().get(qDatacenter).getQNodeList();
         setQNodeList(qNodeList);
@@ -224,7 +226,7 @@ public class QBrokerSimple extends QBroker {
                 qNode = QNodeList.getById(getQNodeList(), QTask.getQNodeId());
                 if (qNode == null) {
                     if(!Log.isDisabled()) {
-                        Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": Postponing execution of QTask ", QTask.getQTaskId(),
+                        Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": Postponing execution of QTask ", QTask.getQTaskId(),
                                 ": QNode is not available");
                     }
                     continue;
@@ -234,15 +236,15 @@ public class QBrokerSimple extends QBroker {
              * number of qubits of QNode >= number of qubits of QTask
              */
             if (!Log.isDisabled()) {
-                Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": Checking if QNode #", qNode.getId(), " has enough qubits/gates to execute QTask",
+                Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": Checking if QNode #", qNode.getId(), " has enough qubits/gates to execute QTask",
                         QTask.getQTaskId());
             }
             if(verifyConstraints(qNode, QTask, submittedQTasks)) {
                 if (!Log.isDisabled()) {
-                    Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": Sending QTask ",
+                    Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": Sending QTask ",
                             QTask.getQTaskId(), " to QNode #", qNode.getId());
                 }
-                sendNow(qNode.getQDatacenter().getId(), iQuantumTags.QTASK_SUBMIT, QTask);
+                sendNow(qNode.getQDatacenter().getId(), QuantumTags.QTASK_SUBMIT, QTask);
                 numQTaskSubmitted++;
                 submittedQTasks.add(QTask);
             }
@@ -253,24 +255,24 @@ public class QBrokerSimple extends QBroker {
     protected boolean verifyConstraints(QNode qNode, QTask QTask, List<QTask> submittedQTasks){
         if(qNode.getNumQubits() < QTask.getNumQubits()) {
             if (!Log.isDisabled()) {
-                Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": Cancel the execution of QTask #", QTask.getQTaskId(),
+                Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": Cancel the execution of QTask #", QTask.getQTaskId(),
                         ": QNode #", qNode.getId(), " does not have enough qubits (", qNode.getNumQubits(), " < ", QTask.getNumQubits(), ")");
             }
-            sendNow(qNode.getQDatacenter().getId(), iQuantumTags.QTASK_FAILED_QUBIT, QTask);
+            sendNow(qNode.getQDatacenter().getId(), QuantumTags.QTASK_FAILED_QUBIT, QTask);
             numQTaskSubmitted++;
             submittedQTasks.add(QTask);
             return false;
         } else if (!isSubset(QTask.getGateSet(),qNode.getGateSets())) {
             if (!Log.isDisabled()) {
-                Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": Cancel the execution of QTask #", QTask.getQTaskId(),
+                Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": Cancel the execution of QTask #", QTask.getQTaskId(),
                         ": QNode #", qNode.getId(), " does not support all gates of qtask");
             }
-            sendNow(qNode.getQDatacenter().getId(), iQuantumTags.QTASK_FAILED_GATES, QTask);
+            sendNow(qNode.getQDatacenter().getId(), QuantumTags.QTASK_FAILED_GATES, QTask);
             numQTaskSubmitted++;
             submittedQTasks.add(QTask);
             return false;
         } else {
-            Log.printConcatLine(iQuantum.clock(), ": ", getName(), ": QNode #", qNode.getId(), " has enough qubits and sufficient gates to execute QTask",
+            Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": QNode #", qNode.getId(), " has enough qubits and sufficient gates to execute QTask",
                     QTask.getQTaskId());
             return true;
         }
@@ -287,11 +289,11 @@ public class QBrokerSimple extends QBroker {
 
     private void processOtherEvent(SimEvent ev) {
         if (ev == null) {
-            Log.printConcatLine(getName(), ".processOtherEvent(): ", "Error - an event is null.");
+            Log.printlnConcat(getName(), ".processOtherEvent(): ", "Error - an event is null.");
             return;
         }
 
-        Log.printConcatLine(getName(), ".processOtherEvent(): Error - event unknown by this DatacenterBroker.");
+        Log.printlnConcat(getName(), ".processOtherEvent(): Error - event unknown by this DatacenterBroker.");
     }
 
     private void processQDatacenterCharacteristics(SimEvent ev) {
@@ -301,27 +303,27 @@ public class QBrokerSimple extends QBroker {
         // Do not create VMs like classical DatacenterBroker
 
         for (Integer datacenterId : getDatacenterIdsList()) {
-            sendNow(datacenterId, iQuantumTags.QTASK_SUBMIT_READY, getId());
+            sendNow(datacenterId, QuantumTags.QTASK_SUBMIT_READY, getId());
         }
     }
 
     private void processQTaskReturn(SimEvent ev) {
         QTask QTask = (QTask) ev.getData();
         getQTaskReceivedList().add(QTask);
-        Log.printConcatLine(iQuantum.clock(), ": ",getName(), ": QTask ", QTask.getQTaskId(), " result received");
+        Log.printlnConcat(CloudSim.clock(), ": ",getName(), ": QTask ", QTask.getQTaskId(), " result received");
         numQTaskSubmitted--;
         if (getQTaskList().size() == 0 && numQTaskSubmitted == 0) { // all QTasks executed
-            Log.printConcatLine(iQuantum.clock(), ": ",getName(), ": All QTasks executed. Finishing...");
+            Log.printlnConcat(CloudSim.clock(), ": ",getName(), ": All QTasks executed. Finishing...");
         }
     }
 
     protected void finishExecution() {
-            sendNow(getId(), iQuantumTags.END_OF_SIMULATION);
+            sendNow(getId(), CloudActionTags.END_OF_SIMULATION);
     }
 
     @Override
     public void shutdownEntity() {
-        Log.printConcatLine(getName(), " is shutting down...");
+        Log.printlnConcat(getName(), " is shutting down...");
     }
 }
 
