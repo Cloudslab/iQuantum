@@ -4,13 +4,15 @@ import org.iquantum.brokers.CCloudBroker;
 import org.iquantum.brokers.CEdgeBroker;
 import org.iquantum.brokers.QCloudBroker;
 import org.iquantum.brokers.QEdgeBroker;
-import org.iquantum.core.SimEntity;
-import org.iquantum.core.SimEvent;
-import org.iquantum.core.iQuantum;
-import org.iquantum.core.iQuantumTags;
-import org.iquantum.tasks.CTask;
+import org.cloudbus.cloudsim.core.SimEntity;
+import org.cloudbus.cloudsim.core.SimEvent;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.cloudbus.cloudsim.core.CloudActionTags;
+import org.iquantum.core.QuantumSim;
+import org.iquantum.core.QuantumTags;
+import org.cloudbus.cloudsim.Cloudlet;
 import org.iquantum.tasks.QTask;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +22,8 @@ import java.util.List;
  */
 public class EdgeGateway extends Gateway {
     protected String name;
-    /** List of all CTask submitted to the cloud gateway. */
-    protected List<? extends CTask> cTaskList;
+    /** List of all Cloudlet submitted to the cloud gateway. */
+    protected List<? extends Cloudlet> cTaskList;
 
     /** List of all QTask submitted to the cloud gateway. */
     protected List<? extends QTask> qTaskList;
@@ -71,11 +73,11 @@ public class EdgeGateway extends Gateway {
     }
 
     // GETTERS AND SETTERS
-    protected <T extends CTask> void setCTaskList(List<T> ctaskList) {
+    protected <T extends Cloudlet> void setCTaskList(List<T> ctaskList) {
         this.cTaskList = ctaskList;
     }
 
-    public <T extends CTask> List<T> getCTaskList() {
+    public <T extends Cloudlet> List<T> getCTaskList() {
         return (List<T>) cTaskList;
     }
     protected <T extends QTask> void setQTaskList(List<T> qtaskList) {
@@ -86,7 +88,7 @@ public class EdgeGateway extends Gateway {
         return (List<T>) qTaskList;
     }
 
-    public void submitTasks(List<? extends CTask> cTaskList, List<? extends QTask> qTaskList) {
+    public void submitTasks(List<? extends Cloudlet> cTaskList, List<? extends QTask> qTaskList) {
         getCTaskList().addAll(cTaskList);
         getQTaskList().addAll(qTaskList);
     }
@@ -95,31 +97,31 @@ public class EdgeGateway extends Gateway {
         getQTaskList().addAll(qTaskList);
     }
 
-    public void submitCTasks(List<? extends CTask> cTaskList) {
+    public void submitCTasks(List<? extends Cloudlet> cTaskList) {
         getCTaskList().addAll(cTaskList);
     }
 
 
     @Override
     public void startEntity() {
-        Log.printConcatLine(getName(), " is starting...");
-        schedule(getId(), 0, iQuantumTags.CLOUD_GATEWAY_DISPATCH_TASK);
+        Log.printlnConcat(getName(), " is starting...");
+        schedule(getId(), 0, QuantumTags.CLOUD_GATEWAY_DISPATCH_TASK);
     }
 
     @Override
     public void processEvent(SimEvent ev) {
         switch (ev.getTag()) {
-            case iQuantumTags.CLOUD_GATEWAY_DISPATCH_TASK:
+            case QuantumTags.CLOUD_GATEWAY_DISPATCH_TASK:
                 processTaskDispatch(ev);
                 break;
             default:
-                Log.printConcatLine(getName(), ": unknown event type at Edge Gateway");
+                Log.printlnConcat(getName(), ": unknown event type at Edge Gateway");
         }
     }
 
     @Override
     protected void processTaskDispatch(SimEvent ev) {
-        Log.printConcatLine(iQuantum.clock(), ": ", getName(), " : Dispatching ",getCTaskList().size()," CTasks and ",getQTaskList().size()," QTasks from Edge Gateway to Brokers for processing");
+        Log.printlnConcat(CloudSim.clock(), ": ", getName(), " : Dispatching ",getCTaskList().size()," CTasks and ",getQTaskList().size()," QTasks from Edge Gateway to Brokers for processing");
         if(cBroker != null) {
             cBroker.submitCloudletList(getCTaskList());
         }
@@ -130,6 +132,6 @@ public class EdgeGateway extends Gateway {
 
     @Override
     public void shutdownEntity() {
-        Log.printConcatLine(getName(), " is shutting down...");
+        Log.printlnConcat(getName(), " is shutting down...");
     }
 }

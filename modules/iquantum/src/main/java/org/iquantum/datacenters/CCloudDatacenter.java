@@ -1,18 +1,29 @@
 package org.iquantum.datacenters;
 
-import org.iquantum.backends.classical.Storage;
-import org.iquantum.core.iQuantum;
-import org.iquantum.core.iQuantumTags;
-import org.iquantum.policies.vm.VmAllocationPolicy;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Datacenter;
+import org.cloudbus.cloudsim.DatacenterCharacteristics;
+import org.cloudbus.cloudsim.Storage;
+import org.cloudbus.cloudsim.VmAllocationPolicy;
 
 import java.util.List;
 
-public class CCloudDatacenter extends CDatacenter {
+/**
+ * A classical datacenter located in the cloud. It marks the datacenters a
+ * {@link org.iquantum.brokers.CCloudBroker} is allowed to use in hybrid (classical + quantum)
+ * simulations.
+ *
+ * @since iQuantum Toolkit 1.0
+ */
+public class CCloudDatacenter extends Datacenter {
 
+    /**
+     * Creates a classical cloud datacenter.
+     *
+     * @see Datacenter#Datacenter(String, DatacenterCharacteristics, VmAllocationPolicy, List, double)
+     */
     public CCloudDatacenter(
             String name,
-            CDatacenterCharacteristics characteristics,
+            DatacenterCharacteristics characteristics,
             VmAllocationPolicy vmAllocationPolicy,
             List<Storage> storageList,
             double schedulingInterval) throws Exception {

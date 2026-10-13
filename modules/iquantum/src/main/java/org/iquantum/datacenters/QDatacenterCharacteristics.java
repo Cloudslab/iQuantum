@@ -6,7 +6,7 @@
  * Copyright (c) 2023, CLOUDS Lab, The University of Melbourne, Australia
  */
 package org.iquantum.datacenters;
-import org.iquantum.core.iQuantum;
+import org.cloudbus.cloudsim.core.CloudSim;
 import org.iquantum.backends.quantum.QNode;
 
 import java.util.List;
@@ -39,7 +39,7 @@ public class QDatacenterCharacteristics{
     }
 
     public String getResourceName() {
-        return iQuantum.getEntityName(getId());
+        return CloudSim.getEntityName(getId());
     }
 
     /////// GETTERS AND SETTERS ///////
