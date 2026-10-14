@@ -8,10 +8,14 @@
 
 package org.iquantum.tasks;
 import org.iquantum.backends.quantum.qubittopologies.QubitTopology;
-import org.iquantum.core.iQuantum;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.iquantum.core.QuantumSim;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * QTask is the class that represents a quantum task to be executed by a Quantum Computer.
@@ -75,6 +79,12 @@ public class QTask {
      * value -1 indicates the qulet has not been executed yet.
      */
     private int index;
+
+    /**
+     * Free-form, named results and metadata attached to this QTask by extensions (for example the
+     * fault-tolerance plan or the entanglement it consumed).
+     */
+    private final Map<String, Object> attributes = new LinkedHashMap<>();
 
     /** Constants attributes */
     /**
@@ -165,7 +175,7 @@ public class QTask {
         this.qubitTopology = qubitTopology;
         this.preferredBackend = null;
         this.applicationName = null;
-        this.record = iQuantum.getTraceFlag();
+        this.record = QuantumSim.getTraceFlag();
         this.cost = 0.0;
         execStartTime = 0.0;
         execFinishTime = -1.0;
@@ -198,7 +208,7 @@ public class QTask {
         this.qubitTopology = qubitTopology;
         this.preferredBackend = preferredBackend;
         this.applicationName = applicationName;
-        this.record = iQuantum.getTraceFlag();
+        this.record = QuantumSim.getTraceFlag();
         execStartTime = 0.0;
         execFinishTime = -1.0;
         qNodeId = -1;
@@ -273,7 +283,7 @@ public class QTask {
     public void setBrokerId(final int id) {
         brokerId = id;
         if (record) {
-            write("Assigns the QTask to " + iQuantum.getEntityName(id) + " (ID #" + id + ")");
+            write("Assigns the QTask to " + CloudSim.getEntityName(id) + " (ID #" + id + ")");
         }
     }
 
@@ -313,6 +323,60 @@ public class QTask {
 
     public double getCost() {
         return cost;
+    }
+
+    /**
+     * Attaches a named value to this QTask, replacing any previous value with the same name.
+     * A {@code null} value removes the attribute.
+     *
+     * @param name  the attribute name, for example {@code "ft.attempts"}
+     * @param value the value
+     * @return this QTask
+     */
+    public QTask setAttribute(final String name, final Object value) {
+        if (name == null || name.isEmpty()) {
+            throw new IllegalArgumentException("attribute name must not be empty");
+        }
+        if (value == null) {
+            attributes.remove(name);
+        } else {
+            attributes.put(name, value);
+        }
+        return this;
+    }
+
+    /**
+     * @param name the attribute name
+     * @return the attribute value, or {@code null} if it is not set
+     */
+    public Object getAttribute(final String name) {
+        return attributes.get(name);
+    }
+
+    /**
+     * @param name the attribute name
+     * @param type the expected type
+     * @param <T>  the expected type
+     * @return the attribute value cast to {@code type}, or {@code null} if it is not set
+     * @throws ClassCastException if the value is not of the expected type
+     */
+    public <T> T getAttribute(final String name, final Class<T> type) {
+        return type.cast(attributes.get(name));
+    }
+
+    /**
+     * @param name the attribute name
+     * @return whether the attribute is set
+     */
+    public boolean hasAttribute(final String name) {
+        return attributes.containsKey(name);
+    }
+
+    /**
+     * @return a read-only view of every attribute, in insertion order
+     */
+    public Map<String, Object> getAttributes() {
+        return Collections.unmodifiableMap(attributes);
     }
     /**
      * GETTERS AND SETTERS END------------------------------------------------
@@ -380,7 +444,7 @@ public class QTask {
         final Resource res = new Resource();
         res.resourceId = resourceID;
         res.costPerSec = cost;
-        res.resourceName = iQuantum.getEntityName(resourceID);
+        res.resourceName = CloudSim.getEntityName(resourceID);
         resList.add(res);
 
         if (index == -1 && record) {
@@ -572,7 +636,7 @@ public class QTask {
         }
 
         if (newStatus == QTask.SUCCESS) {
-            execFinishTime = iQuantum.clock();
+            execFinishTime = CloudSim.clock();
         }
 
         if (record) {
@@ -848,12 +912,12 @@ public class QTask {
             history.append(System.getProperty("line.separator"));
             history.append("------------------------------------------");
             history.append(System.getProperty("line.separator"));
-            history.append(num.format(iQuantum.clock()));
+            history.append(num.format(CloudSim.clock()));
             history.append("   Creates QTask ID #" + quletId);
             history.append(System.getProperty("line.separator"));
         }
 
-        history.append(num.format(iQuantum.clock()));
+        history.append(num.format(CloudSim.clock()));
         history.append("   " + str + newline);
     }
 

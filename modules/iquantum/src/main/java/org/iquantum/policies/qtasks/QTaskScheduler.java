@@ -12,6 +12,7 @@ import org.iquantum.tasks.ResQTask;
 import org.iquantum.backends.quantum.QNode;
 import org.iquantum.tasks.QTask;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -64,6 +65,64 @@ public abstract class QTaskScheduler {
 		qtaskPausedList = new LinkedList<ResQTask>();
 		qtaskFinishedList = new LinkedList<ResQTask>();
 		qtaskFailedList = new LinkedList<ResQTask>();
+	}
+
+	/** The QNode this scheduler serves (set by the QNode when the scheduler is attached to it). */
+	private QNode qNode;
+
+	/**
+	 * Binds this scheduler to the QNode that owns it. Called by {@link QNode}.
+	 *
+	 * @param qNode the owning QNode
+	 */
+	public void setQNode(QNode qNode) {
+		this.qNode = qNode;
+	}
+
+	/**
+	 * @return the QNode this scheduler serves, or {@code null} if it is not attached to one yet
+	 */
+	public QNode getQNode() {
+		return qNode;
+	}
+
+	/**
+	 * Interrupts every running and waiting QTask, for example because the QNode has failed. Each interrupted
+	 * QTask is marked {@link QTask#FAILED_RESOURCE_UNAVAILABLE}, keeps the progress it made so far
+	 * (see {@link QTask#getQTaskFinishedSoFar()}) and gets the attribute {@code "progress"}: the completed
+	 * fraction of its work, between 0 and 1.
+	 *
+	 * @return the interrupted QTasks, running ones first
+	 */
+	public List<QTask> failAllQTasks() {
+		List<QTask> interrupted = new ArrayList<>();
+		List<ResQTask> victims = new ArrayList<>();
+		victims.addAll(getQTaskExecList());
+		victims.addAll(getQTaskWaitingList());
+		victims.addAll(getQTaskPausedList());
+		for (ResQTask rql : victims) {
+			double progress = progressOf(rql);
+			rql.setQTaskStatus(QTask.FAILED_RESOURCE_UNAVAILABLE);
+			rql.finalizeQTask();
+			rql.getQTask().setAttribute("progress", progress);
+			interrupted.add(rql.getQTask());
+		}
+		getQTaskExecList().clear();
+		getQTaskWaitingList().clear();
+		getQTaskPausedList().clear();
+		return interrupted;
+	}
+
+	/**
+	 * The completed fraction of a QTask's work. Schedulers that do not track progress in circuit layers
+	 * override this.
+	 *
+	 * @param rql the QTask
+	 * @return the completed fraction, between 0 and 1
+	 */
+	protected double progressOf(ResQTask rql) {
+		long length = rql.getQTaskLength();
+		return length <= 0 ? 0.0 : Math.min(1.0, (double) (length - rql.getRemainingQTaskLength()) / length);
 	}
 
 	public abstract Map<String, String> qtaskMapping(QTask QTask, QNode qNode);
