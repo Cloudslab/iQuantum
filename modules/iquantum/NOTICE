@@ -1,0 +1,10 @@
+iQuantum (modules/iquantum, modules/iquantum-examples, dataset/iquantum)
+
+This code is derived from iQuantum, https://github.com/Cloudslab/iQuantum
+(The Cloud Computing and Distributed Systems (CLOUDS) Laboratory, The University of Melbourne),
+whose LICENSE (Apache License, Version 2.0) is included in modules/iquantum/LICENSE.
+
+Many source files inherited from CloudSim still carry the header
+"Licence: GPL - http://www.gnu.org/copyleft/gpl.html". The headers were not rewritten during the port
+and are inconsistent with the Apache-2.0 LICENSE of the upstream iQuantum repository. The copyright
+holders should confirm the intended license before this module is redistributed.
