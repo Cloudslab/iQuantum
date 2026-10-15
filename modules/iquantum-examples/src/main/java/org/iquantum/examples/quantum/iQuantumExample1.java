@@ -6,8 +6,10 @@
  */
 package org.iquantum.examples.quantum;
 
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.iquantum.core.QuantumSim;
+
 import org.iquantum.brokers.QCloudBroker;
-import org.iquantum.core.iQuantum;
 import org.iquantum.brokers.QBroker;
 import org.iquantum.datacenters.QCloudDatacenter;
 import org.iquantum.datacenters.QDatacenter;
@@ -17,7 +19,7 @@ import org.iquantum.gateways.CloudGateway;
 import org.iquantum.tasks.QTask;
 import org.iquantum.backends.quantum.qubittopologies.QubitTopology;
 import org.iquantum.policies.qtasks.QTaskSchedulerSpaceShared;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -38,7 +40,7 @@ public class iQuantumExample1 {
         int num_user = 1;
         Calendar calendar = Calendar.getInstance();
         boolean trace_flag = true;  // trace events
-        iQuantum.init(num_user, calendar, trace_flag);
+        QuantumSim.init(num_user, calendar, trace_flag);
 
         // Step 2: Create a QDatacenter with a 7-qubit quantum nodes (IBM Oslo)
         QCloudDatacenter qDatacenter = createQDatacenter("QDatacenter_0");
@@ -54,16 +56,16 @@ public class iQuantumExample1 {
         cloudGateway.submitQTasks(qTaskList);
 
         // Step 6: Start the simulation
-        iQuantum.startSimulation();
+        CloudSim.startSimulation();
 
         // Step 7: Stop the simulation
-        iQuantum.stopSimulation();
+        CloudSim.stopSimulation();
 
         // Step 8: Print the results when simulation is over
         List<QTask> newList = qBroker.getQTaskReceivedList();
         printQTaskList(newList);
 
-        Log.printLine("iQuantum Example 1 finished!");
+        Log.println("iQuantum Example 1 finished!");
     }
 
     /**
@@ -152,9 +154,9 @@ public class iQuantumExample1 {
         QTask QTask;
 
         String indent = "   ";
-        Log.printLine();
-        Log.printLine("========== OUTPUT ==========");
-        Log.printLine("QTask ID" + indent + "Status" + indent
+        Log.println();
+        Log.println("========== OUTPUT ==========");
+        Log.println("QTask ID" + indent + "Status" + indent
                 + "QDCenter" + indent + "QNode ID" + indent + "Execution Time" + indent
                 + "Start Time" + indent + "Finish Time");
 
@@ -164,14 +166,14 @@ public class iQuantumExample1 {
             Log.print(indent + QTask.getQTaskId() + indent + indent);
             if (QTask.getQTaskStatus() == QTask.SUCCESS) {
                 Log.print("SUCCESS");
-                Log.printLine(indent + indent + QTask.getResourceId()
+                Log.println(indent + indent + QTask.getResourceId()
                         + indent + indent + indent + QTask.getQNodeId()
                         + indent + indent + indent + dft.format(QTask.getActualQPUTime())
                         + indent + indent + indent + indent + dft.format(QTask.getExecStartTime())
                         + indent + indent + indent + dft.format(QTask.getFinishTime()));
             }
             else {
-                Log.printLine(QTask.getQTaskStatusString());
+                Log.println(QTask.getQTaskStatusString());
             }
         }
     }
