@@ -3,43 +3,48 @@
  * This example demonstrates the use of iQuantum in a hybrid cloud-edge environment.
  * It creates a CEDatacenter, a CCDatacenter, a QEDatacenter, and a QDatacenter, and then creates all respective brokers
  * and gateways for the cloud and edge environments.
- * It also creates a CTask and a QTask to be submitted to the CCloudBroker and QCloudBroker respectively.
+ * It also creates a Cloudlet and a QTask to be submitted to the CCloudBroker and QCloudBroker respectively.
  * Finally, it starts the simulation and prints the results.
  */
 
 package org.iquantum.examples.hybrid;
 
-import org.iquantum.backends.classical.Host;
-import org.iquantum.backends.classical.Pe;
-import org.iquantum.backends.classical.Storage;
-import org.iquantum.backends.classical.Vm;
+import org.cloudbus.cloudsim.Datacenter;
+import org.cloudbus.cloudsim.DatacenterBroker;
+import org.cloudbus.cloudsim.DatacenterCharacteristics;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.iquantum.core.QuantumSim;
+
+import org.cloudbus.cloudsim.Host;
+import org.cloudbus.cloudsim.Pe;
+import org.cloudbus.cloudsim.Storage;
+import org.cloudbus.cloudsim.Vm;
 import org.iquantum.backends.quantum.IBMQNode;
 import org.iquantum.backends.quantum.QNode;
 import org.iquantum.backends.quantum.qubittopologies.QubitTopology;
 import org.iquantum.brokers.*;
-import org.iquantum.core.iQuantum;
 import org.iquantum.datacenters.*;
 import org.iquantum.gateways.CloudGateway;
 import org.iquantum.gateways.EdgeGateway;
-import org.iquantum.models.UtilizationModel;
-import org.iquantum.models.UtilizationModelFull;
-import org.iquantum.policies.ctasks.CloudletSchedulerSpaceShared;
+import org.cloudbus.cloudsim.UtilizationModel;
+import org.cloudbus.cloudsim.UtilizationModelFull;
+import org.cloudbus.cloudsim.CloudletSchedulerSpaceShared;
 import org.iquantum.policies.qtasks.QTaskSchedulerSpaceShared;
-import org.iquantum.policies.vm.VmAllocationPolicySimple;
-import org.iquantum.policies.vm.VmSchedulerTimeShared;
-import org.iquantum.provisioners.BwProvisionerSimple;
-import org.iquantum.provisioners.PeProvisionerSimple;
-import org.iquantum.provisioners.RamProvisionerSimple;
-import org.iquantum.tasks.CTask;
+import org.cloudbus.cloudsim.VmAllocationPolicySimple;
+import org.cloudbus.cloudsim.VmSchedulerTimeShared;
+import org.cloudbus.cloudsim.provisioners.BwProvisionerSimple;
+import org.cloudbus.cloudsim.provisioners.PeProvisionerSimple;
+import org.cloudbus.cloudsim.provisioners.RamProvisionerSimple;
+import org.cloudbus.cloudsim.Cloudlet;
 import org.iquantum.tasks.QTask;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 
 import java.text.DecimalFormat;
 import java.util.*;
 
 public class iQuantumHybridExample3 {
-    /** The CTask list. */
-    private static List<CTask> CTaskList;
+    /** The Cloudlet list. */
+    private static List<Cloudlet> CTaskList;
     /** The vmlist. */
     private static List<Vm> vmclist;
     private static List<Vm> vmelist;
@@ -54,16 +59,16 @@ public class iQuantumHybridExample3 {
         int num_user = 1;
         Calendar calendar = Calendar.getInstance();
         boolean trace_flag = true;  // trace events
-        iQuantum.init(num_user, calendar, trace_flag);
+        QuantumSim.init(num_user, calendar, trace_flag);
 
-        // Step 2: Create a CDatacenter and a QDatacenter
+        // Step 2: Create a Datacenter and a QDatacenter
         CCloudDatacenter CCDatacenter = createCDatacenter("CCloudDatacenter");
         CEdgeDatacenter CEDatacenter = createEDatacenter("CEdgeDatacenter");
 
         QCloudDatacenter QCDatacenter = createQCDatacenter("QCloudDatacenter");
         QEdgeDatacenter QEDatacenter = createQEDatacenter("QEdgeDatacenter");
 
-        // Step 3: Create a CBroker and a QBroker
+        // Step 3: Create a DatacenterBroker and a QBroker
         CCloudBroker ccBroker = createBroker();
         int ccBrokerId = ccBroker.getId();
         CEdgeBroker ceBroker = createEBroker();
@@ -75,7 +80,7 @@ public class iQuantumHybridExample3 {
         CloudGateway cloudGateway = new CloudGateway("CloudGateway", ccBroker, qcBroker);
         EdgeGateway edgeGateway = new EdgeGateway("EdgeGateway", ceBroker, qeBroker, cloudGateway);
 
-        // Step 4: Create a VM and submit to CDatacenter and EDatacenter
+        // Step 4: Create a VM and submit to Datacenter and EDatacenter
         vmclist = new ArrayList<Vm>();
         vmelist = new ArrayList<Vm>();
         // VM description
@@ -96,11 +101,11 @@ public class iQuantumHybridExample3 {
         vmelist.add(vme);
 
         // submit vm list to the broker
-        ccBroker.submitVmList(vmclist);
-        ceBroker.submitVmList(vmelist);
+        ccBroker.submitGuestList(vmclist);
+        ceBroker.submitGuestList(vmelist);
 
         // Step 5: Create two CTasks
-        CTaskList = new ArrayList<CTask>();
+        CTaskList = new ArrayList<Cloudlet>();
 
         // CTasks properties
         int id = 0;
@@ -109,20 +114,20 @@ public class iQuantumHybridExample3 {
         long outputSize = 300;
         UtilizationModel utilizationModel = new UtilizationModelFull();
 
-        CTask CTask =
-                new CTask(id, length, pesNumber, fileSize,
+        Cloudlet Cloudlet =
+                new Cloudlet(id, length, pesNumber, fileSize,
                         outputSize, utilizationModel, utilizationModel,
                         utilizationModel);
-        CTask.setUserId(ceBrokerId);
+        Cloudlet.setUserId(ceBrokerId);
 
-        CTask CTask2 =
-                new CTask(1, length, pesNumber, fileSize,
+        Cloudlet CTask2 =
+                new Cloudlet(1, length, pesNumber, fileSize,
                         outputSize, utilizationModel, utilizationModel,
                         utilizationModel);
         CTask2.setUserId(ceBrokerId);
 
         // add CTasks to the list
-        CTaskList.add(CTask);
+        CTaskList.add(Cloudlet);
         CTaskList.add(CTask2);
 
         // Step 6: Create 4 QTasks
@@ -132,19 +137,19 @@ public class iQuantumHybridExample3 {
         edgeGateway.submitTasks(CTaskList, QTaskList);
 
         // Step 8: Start the simulation
-        iQuantum.startSimulation();
+        CloudSim.startSimulation();
 
         // Step 9: Stop the simulation
-        iQuantum.stopSimulation();
+        CloudSim.stopSimulation();
 
         // Step 10: Print the results when simulation is over
-        List<CTask> cList = ceBroker.getCloudletReceivedList();
+        List<Cloudlet> cList = ceBroker.getCloudletReceivedList();
         printCloudletList(cList);
 
         List<QTask> qList = qeBroker.getQTaskReceivedList();
         printQTaskList(qList);
 
-        Log.printLine("iQuantum Hybrid Example finished!");
+        Log.println("iQuantum Hybrid Example finished!");
     }
 
     /**
@@ -207,7 +212,7 @@ public class iQuantumHybridExample3 {
         LinkedList<Storage> storageList = new LinkedList<Storage>(); // we are not adding SAN
         // devices by now
 
-        CDatacenterCharacteristics characteristics = new CDatacenterCharacteristics(
+        DatacenterCharacteristics characteristics = new DatacenterCharacteristics(
                 arch, os, vmm, hostList, time_zone, cost, costPerMem,
                 costPerStorage, costPerBw);
 
@@ -272,7 +277,7 @@ public class iQuantumHybridExample3 {
         LinkedList<Storage> storageList = new LinkedList<Storage>(); // we are not adding SAN
         // devices by now
 
-        CDatacenterCharacteristics characteristics = new CDatacenterCharacteristics(
+        DatacenterCharacteristics characteristics = new DatacenterCharacteristics(
                 arch, os, vmm, hostList, time_zone, cost, costPerMem,
                 costPerStorage, costPerBw);
 
@@ -322,32 +327,32 @@ public class iQuantumHybridExample3 {
      *
      * @param list list of Cloudlets
      */
-    private static void printCloudletList(List<CTask> list) {
+    private static void printCloudletList(List<Cloudlet> list) {
         int size = list.size();
-        CTask CTask;
+        Cloudlet Cloudlet;
 
         String indent = "    ";
-        Log.printLine();
-        Log.printLine("========== OUTPUT ==========");
-        Log.printLine("CTask ID" + indent + "Status" + indent
+        Log.println();
+        Log.println("========== OUTPUT ==========");
+        Log.println("Cloudlet ID" + indent + "Status" + indent
                 + "CDCenter ID" + indent + "VM ID" + indent + indent + "Time" + indent
                 + "Start Time" + indent + "Finish Time");
 
         DecimalFormat dft = new DecimalFormat("###.##");
         for (int i = 0; i < size; i++) {
-            CTask = list.get(i);
-            Log.print(indent + CTask.getCloudletId() + indent + indent);
+            Cloudlet = list.get(i);
+            Log.print(indent + Cloudlet.getCloudletId() + indent + indent);
 
-            if (CTask.getCloudletStatus() == CTask.SUCCESS) {
+            if (Cloudlet.getStatus() == org.cloudbus.cloudsim.Cloudlet.CloudletStatus.SUCCESS) {
                 Log.print("SUCCESS");
 
-                Log.printLine(indent + indent + CTask.getResourceId()
-                        + indent + indent + indent + CTask.getVmId()
+                Log.println(indent + indent + Cloudlet.getResourceId()
+                        + indent + indent + indent + Cloudlet.getVmId()
                         + indent + indent
-                        + dft.format(CTask.getActualCPUTime()) + indent
-                        + indent + dft.format(CTask.getExecStartTime())
+                        + dft.format(Cloudlet.getActualCPUTime()) + indent
+                        + indent + dft.format(Cloudlet.getExecStartTime())
                         + indent + indent
-                        + dft.format(CTask.getFinishTime()));
+                        + dft.format(Cloudlet.getFinishTime()));
             }
         }
     }
@@ -483,9 +488,9 @@ public class iQuantumHybridExample3 {
         QTask QTask;
 
         String indent = "   ";
-        Log.printLine();
-        Log.printLine("========== OUTPUT ==========");
-        Log.printLine("QTask ID" + indent + "Status" + indent
+        Log.println();
+        Log.println("========== OUTPUT ==========");
+        Log.println("QTask ID" + indent + "Status" + indent
                 + "QDCenter" + indent + "QNode ID" + indent + "Execution Time" + indent
                 + "Start Time" + indent + "Finish Time");
 
@@ -495,14 +500,14 @@ public class iQuantumHybridExample3 {
             Log.print(indent + QTask.getQTaskId() + indent + indent);
             if (QTask.getQTaskStatus() == QTask.SUCCESS) {
                 Log.print("SUCCESS");
-                Log.printLine(indent + indent + QTask.getResourceId()
+                Log.println(indent + indent + QTask.getResourceId()
                         + indent + indent + indent + QTask.getQNodeId()
                         + indent + indent + indent + dft.format(QTask.getActualQPUTime())
                         + indent + indent + indent + indent + dft.format(QTask.getExecStartTime())
                         + indent + indent + indent + dft.format(QTask.getFinishTime()));
             }
             else {
-                Log.printLine(QTask.getQTaskStatusString());
+                Log.println(QTask.getQTaskStatusString());
             }
         }
     }
