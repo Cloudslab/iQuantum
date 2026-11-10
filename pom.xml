@@ -24,6 +24,7 @@
         <module>modules/cloudsim</module>
         <module>modules/cloudsim-examples</module>
         <module>modules/iquantum</module>
+        <module>modules/iquantum-qputwin</module>
         <module>modules/iquantum-examples</module>
     </modules>
 
