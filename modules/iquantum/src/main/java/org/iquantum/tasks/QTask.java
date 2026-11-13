@@ -82,7 +82,7 @@ public class QTask {
 
     /**
      * Free-form, named results and metadata attached to this QTask by extensions (for example the
-     * fault-tolerance plan or the entanglement it consumed).
+     * fault-tolerance plan, the entanglement it consumed, or the counts returned by a QPUTwin digital twin).
      */
     private final Map<String, Object> attributes = new LinkedHashMap<>();
 
@@ -329,7 +329,7 @@ public class QTask {
      * Attaches a named value to this QTask, replacing any previous value with the same name.
      * A {@code null} value removes the attribute.
      *
-     * @param name  the attribute name, for example {@code "ft.attempts"}
+     * @param name  the attribute name, for example {@code "qputwin.counts"}
      * @param value the value
      * @return this QTask
      */

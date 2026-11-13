@@ -941,7 +941,7 @@ public final class HybridSimulation {
 
         /**
          * A QNode with its own QTask scheduler (for example {@code FaultTolerance.scheduler()} for logical
-         * workloads).
+         * workloads, or a QPUTwin execution scheduler).
          *
          * @param qubits        number of qubits
          * @param quantumVolume quantum volume
@@ -966,7 +966,7 @@ public final class HybridSimulation {
         }
 
         /**
-         * Reserves the next QNode id, for QNodes built elsewhere.
+         * Reserves the next QNode id, for QNodes built elsewhere (for example from a QPUTwin twin).
          *
          * @return the id
          */

@@ -20,7 +20,8 @@ import java.util.Map;
  * come from a {@link QTaskDurationModel} instead of being derived from CLOPS.
  * <p>
  * This is the scheduler to use whenever a QTask's run time is known from outside the CLOPS model: the
- * run time of a fault-tolerant (error-corrected) execution plan, or a measured trace. The chosen duration is stored on the QTask as the attribute
+ * hardware-time estimate of a QPUTwin digital twin, the run time of a fault-tolerant (error-corrected)
+ * execution plan, or a measured trace. The chosen duration is stored on the QTask as the attribute
  * {@value #DURATION_ATTRIBUTE}.
  */
 public class QTaskSchedulerDurationBased extends QTaskSchedulerSpaceShared {
