@@ -1,0 +1,152 @@
+{
+ "id": "ionq_forte",
+ "vendor": "IonQ",
+ "name": "Forte",
+ "technology": "trapped_ion",
+ "qubit_modality": "171Yb+ hyperfine qubits, AOD-addressed linear chain",
+ "n_physical": 36,
+ "native_gates": {
+  "one_qubit": [
+   "gpi",
+   "gpi2",
+   "rz"
+  ],
+  "two_qubit": [
+   "ms",
+   "zz"
+  ],
+  "virtual": [
+   "rz"
+  ]
+ },
+ "entangler": "ms",
+ "synthesis_basis": "ionq",
+ "connectivity": "all_to_all",
+ "coupling_map": {
+  "kind": "all_to_all",
+  "n_qubits": 36,
+  "n_edges": 630,
+  "degree": {
+   "min": 35,
+   "max": 35,
+   "mean": 35.0
+  },
+  "layout": {},
+  "provenance": "All-to-all through the shared motional bus (modelled as K_36).",
+  "disabled_qubits": []
+ },
+ "description": "IonQ Forte trapped-ion QPU: GPI/GPI2 single-qubit pulses with virtual Z, and Mølmer–Sørensen (MS) / ZZ two-qubit gates between any pair of qubits.",
+ "notes": [
+  "MS(φ0, φ1, θ) = exp(-iθ/2 · σ_φ0⊗σ_φ1), angles in radians (IonQ's API uses turns).",
+  "Connectivity is all-to-all: any two-qubit gate between any pair is legal."
+ ],
+ "param_constraints": {},
+ "calibration": {
+  "device": "ionq_forte",
+  "label": "IonQ Forte - nominal medians",
+  "snapshot_date": null,
+  "origin": "packaged",
+  "fidelity_convention": "average_gate_fidelity",
+  "gates": {
+   "gpi": {
+    "fidelity": 0.9998,
+    "duration_ns": 135000.0
+   },
+   "gpi2": {
+    "fidelity": 0.9998,
+    "duration_ns": 135000.0
+   },
+   "ms": {
+    "fidelity": 0.996,
+    "duration_ns": 600000.0
+   },
+   "rz": {
+    "fidelity": 1.0,
+    "duration_ns": 0.0
+   },
+   "zz": {
+    "fidelity": 0.996,
+    "duration_ns": 600000.0
+   }
+  },
+  "readout": {
+   "p01": 0.0050000000000000044,
+   "p10": 0.0050000000000000044,
+   "duration_ns": 300000.0
+  },
+  "reset": {
+   "duration_ns": 50000.0
+  },
+  "coherence": {
+   "t1_us": 10000000.0,
+   "t2_us": 1000000.0
+  },
+  "feedforward_latency_ns": null,
+  "shot_overhead_us": null,
+  "qubit_overrides": 0,
+  "coupler_overrides": 0,
+  "reset_fidelity": null,
+  "quasi_static_detuning_khz": null,
+  "crosstalk": {
+   "zz_rad_per_two_qubit_gate": null,
+   "pairs": {}
+  },
+  "leakage": {
+   "seepage_per_gate": null
+  },
+  "readout_correlations": [],
+  "parallelism": {
+   "max_parallel_one_qubit": null,
+   "max_parallel_two_qubit": 1
+  },
+  "qccd": {
+   "transport_ns_per_two_qubit_gate": null,
+   "cooling_ns_per_two_qubit_gate": null
+  },
+  "provenance": {
+   "gates.gpi.fidelity": "published: ~0.02% 1Q error, i.e. 99.98% (IonQ Forte / Forte Enterprise system page)",
+   "gates.gpi2.fidelity": "published: as gpi (IonQ Forte system page)",
+   "gates.ms.fidelity": "published: ~0.4% 2Q error, i.e. 99.6% (IonQ Forte / Forte Enterprise system page)",
+   "gates.zz.fidelity": "assumed: equal to the published MS fidelity",
+   "readout.fidelity": "published: ~0.5% SPAM error, i.e. 99.5% (IonQ Forte system page); applied as symmetric readout error",
+   "gates.gpi.duration_ns": "assumed: 135 us is IonQ *Aria*'s single-qubit gate time (Azure Quantum IonQ page); no Forte figure is published",
+   "gates.gpi2.duration_ns": "assumed: as gpi (Aria figure)",
+   "gates.ms.duration_ns": "assumed: 600 us is IonQ *Aria*'s two-qubit gate time (Azure Quantum IonQ page); no Forte figure is published",
+   "gates.zz.duration_ns": "assumed: as ms (Aria figure)",
+   "readout.duration_ns": "assumed: placeholder (no Forte readout time published)",
+   "reset.duration_ns": "assumed: placeholder",
+   "coherence.t1_us": "assumed: 10 s, lower end of the 10-100 s quoted for IonQ *Aria* (Azure Quantum IonQ page), not Forte",
+   "coherence.t2_us": "assumed: 1 s, quoted for IonQ *Aria* (Azure Quantum IonQ page), not Forte",
+   "shot_overhead_us": "unknown: per-shot overhead is not published; job-time estimates exclude it unless set",
+   "parallelism": "assumed: one entangling gate at a time in a single ion chain sharing one motional bus (IonQ does not publish its gate parallelism)"
+  },
+  "sources": [
+   "https://ionq.com/quantum-systems/forte-enterprise",
+   "https://ionq.com/quantum-systems/forte",
+   "https://learn.microsoft.com/en-us/azure/quantum/provider-ionq"
+  ]
+ },
+ "emulator": {
+  "simulator_class": "TrappedIonSimulator",
+  "max_sim_qubits": 36,
+  "precision": "complex128",
+  "memory_guard": true,
+  "available_memory_bytes": 8589934592,
+  "max_shots": 1000000,
+  "max_statevector_qubits": 16,
+  "max_density_matrix_qubits": 8,
+  "engines": [
+   "statevector",
+   "density_matrix",
+   "trajectory"
+  ],
+  "max_trajectories": 200,
+  "density_auto_max_qubits": 12,
+  "require_published_calibration": false,
+  "noise_model": true,
+  "routing": [
+   "none",
+   "sabre"
+  ]
+ }
+}

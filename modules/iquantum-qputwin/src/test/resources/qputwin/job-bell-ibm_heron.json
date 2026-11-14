@@ -1,0 +1,236 @@
+{
+ "job_id": "3b0c5e2f9a7d4e1c8f6a2b9d0e4c7a51",
+ "backend": "ibm_heron",
+ "status": "COMPLETED",
+ "result": {
+  "shots": 256,
+  "seed": 7,
+  "counts": {
+   "00": 120,
+   "10": 1,
+   "11": 135
+  },
+  "num_clbits": 2,
+  "cregs": {
+   "c": [
+    0,
+    2
+   ]
+  },
+  "memory": null,
+  "statevector": null,
+  "statevector_qubits": null,
+  "density_matrix": null,
+  "noise": {
+   "model": "device",
+   "options": {
+    "model": "device",
+    "scale": 1.0,
+    "depolarizing": true,
+    "relaxation": true,
+    "idle": true,
+    "readout": true,
+    "coherent": true,
+    "crosstalk": true,
+    "reset_errors": true,
+    "correlated_readout": true,
+    "leakage": true,
+    "quasi_static": true,
+    "one_qubit_fidelity": null,
+    "two_qubit_fidelity": null,
+    "readout_fidelity": null,
+    "reset_fidelity": null,
+    "t1_us": null,
+    "t2_us": null,
+    "overrotation": null,
+    "coherent_z_rad": null,
+    "crosstalk_zz_rad": null,
+    "leakage_rate": null,
+    "seepage_rate": null,
+    "quasi_static_khz": null,
+    "trajectories": null
+   },
+   "calibration": "IBM Heron r3 - ibm_boston calibration snapshot",
+   "calibration_origin": "packaged",
+   "fidelity_convention": "average_gate_fidelity",
+   "features": [
+    "depolarizing",
+    "idle_relaxation",
+    "readout",
+    "relaxation"
+   ],
+   "per_gate": {
+    "cz": {
+     "count": 1,
+     "fidelity": 0.9991691,
+     "depolarizing_p": 0.0008149844348988676,
+     "budget_limited": false,
+     "coherent": false,
+     "leakage": 0.0
+    },
+    "sx": {
+     "count": 3,
+     "fidelity": 0.99986812,
+     "depolarizing_p": 0.0001729061217829024,
+     "budget_limited": false,
+     "coherent": false,
+     "leakage": 0.0
+    }
+   },
+   "estimated_success_probability": 0.990092727144336,
+   "parameters_used": {
+    "published": [
+     "couplers.0-1.cz.duration_ns",
+     "couplers.0-1.cz.fidelity",
+     "qubits.0.gates.sx.duration_ns",
+     "qubits.0.gates.sx.fidelity",
+     "qubits.0.readout_fidelity",
+     "qubits.0.t1_us",
+     "qubits.0.t2_us",
+     "qubits.1.gates.sx.duration_ns",
+     "qubits.1.gates.sx.fidelity",
+     "qubits.1.readout_fidelity",
+     "qubits.1.t1_us",
+     "qubits.1.t2_us"
+    ],
+    "assumed": [],
+    "untagged": []
+   },
+   "assumed_parameters": [],
+   "missing_fidelities": [],
+   "missing_durations": [],
+   "budget_limited_gates": [],
+   "relaxation_limited_gates": [],
+   "engine": "density_matrix",
+   "purity": 0.9973945490255063,
+   "trace": 0.9999999999999999
+  }
+ },
+ "compilation": {
+  "mode": "native",
+  "qasm_version": "2.0",
+  "declared_qubits": 2,
+  "physical_qubits_used": [
+   0,
+   1
+  ],
+  "simulated_qubits": 2,
+  "idle_measured_qubits": [],
+  "input_gate_count": 2,
+  "input_multi_qubit_gate_count": 1,
+  "native_op_count": 10,
+  "native_physical_op_count": 4,
+  "native_virtual_op_count": 6,
+  "native_two_qubit_count": 1,
+  "measurement_count": 2,
+  "reset_count": 0,
+  "native_depth": 4,
+  "two_qubit_depth": 1,
+  "native_gate_histogram": {
+   "cz": 1,
+   "rz": 6,
+   "sx": 3
+  },
+  "global_phase": 2.356194490192345,
+  "max_synthesis_error": 2.359954790465518e-16,
+  "routing": null,
+  "hardware_time_estimate": {
+   "model": "asap_list_schedule",
+   "final_measurements": "aligned",
+   "circuit_duration_us": 2.332,
+   "shot_overhead_us": 250.0,
+   "estimated_job_duration_s": 0.064596992,
+   "includes_shot_overhead": true,
+   "includes_feedforward_latency": false,
+   "includes_qccd_transport": false,
+   "parallelism": {
+    "max_parallel_one_qubit": null,
+    "max_parallel_two_qubit": null
+   },
+   "conditional_timing": "fixed_timeline",
+   "busy_time_us": {
+    "one_qubit": 0.096,
+    "two_qubit": 0.068,
+    "measure": 4.4,
+    "reset": 0.0,
+    "transport": 0.0
+   },
+   "conditional_ops_scheduled_as_executed": 0,
+   "missing_durations": [],
+   "complete": true,
+   "calibration": "IBM Heron r3 - ibm_boston calibration snapshot",
+   "assumed_parameters": []
+  }
+ },
+ "telemetry": {
+  "schema_version": "1.2",
+  "orchestration_overhead_ms": 6.082055,
+  "qpu_compute_time_ms": 0.871222,
+  "total_roundtrip_ms": 15.324351,
+  "engine_invoked": true,
+  "execution_mode": "sync",
+  "queue_clock": null,
+  "attempt": 1,
+  "breakdown": {
+   "ingress_ms": 0.870275,
+   "validation_ms": 3.288968,
+   "routing_ms": 0.052973,
+   "orchestrator_queue_ms": 0.0,
+   "dispatch_rtt_ms": 11.002208,
+   "network_transit_ms": 1.759912,
+   "worker_service_ms": 9.242296,
+   "worker_queue_ms": 0.005019,
+   "worker_parse_ms": 5.611311,
+   "worker_route_ms": 0.0,
+   "worker_compile_ms": 1.492221,
+   "simulation_ms": 0.732044,
+   "sampling_ms": 0.139178,
+   "worker_unattributed_ms": 1.262523,
+   "response_assembly_ms": 0.066834,
+   "unattributed_ms": 0.043093
+  },
+  "workload": {
+   "simulated_qubits": 2,
+   "engine": "density_matrix",
+   "precision": "complex128",
+   "statevector_bytes": 64,
+   "state_bytes": 256,
+   "estimated_peak_bytes": 576,
+   "in_place": false,
+   "memory_budget_bytes": 9386205184,
+   "max_sim_qubits": 156,
+   "shots": 256,
+   "execution_path": "density_matrix",
+   "branches": 1,
+   "native_op_count": 10,
+   "native_two_qubit_count": 1,
+   "noisy": true,
+   "routed": false
+  },
+  "environment": {
+   "orchestrator_version": "0.1.0",
+   "python": "3.13.17",
+   "replica": "http://worker-ibm-heron:8001",
+   "worker": {
+    "worker_id": "worker-1",
+    "vendor": "ibm_heron",
+    "simulator_class": "SuperconductingSimulator",
+    "qputwin_version": "0.1.0",
+    "python": "3.13.17",
+    "numpy": "2.5.4",
+    "precision": "complex128",
+    "max_sim_qubits": 156,
+    "blas_threads": "1",
+    "engine_threads": 12,
+    "fusion_max_qubits": 5,
+    "cpu_affinity": 12,
+    "cgroup_cpu_limit": null,
+    "concurrency": 1,
+    "coupling_map": "packaged",
+    "calibration": "packaged"
+   }
+  },
+  "clock": "perf_counter_ns",
+  "timestamp_utc": "2026-12-01T03:43:34.695Z"
+ }
+}
