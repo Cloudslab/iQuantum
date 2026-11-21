@@ -1,0 +1,4 @@
+Icons in this folder are from IBM Carbon Design System icons (@carbon/icons),
+Copyright IBM Corp., licensed under the Apache License, Version 2.0
+(https://github.com/carbon-design-system/carbon/blob/main/LICENSE).
+They were retrieved through the Iconify collection "carbon" and are unmodified.
