@@ -1,0 +1,28 @@
+# Classical and quantum work next to a BB84 link that an eavesdropper attacks between 3 s and 6 s.
+name: QKD link under attack next to a hybrid cloud
+description: >-
+  A 25 km BB84 link with decoy states produces key in 0.2 s blocks for 10 s while an intercept-resend
+  eavesdropper attacks it from 3 s to 6 s; the attacked blocks abort. A classical datacenter and a quantum
+  datacenter run their jobs on the same clock.
+seed: 11
+qkd:
+  - name: Lab-to-QPU
+    km: 25
+    pulses_per_block: 200000
+    block_s: 0.2
+    horizon_s: 10
+    eavesdropper: {strategy: intercept_resend, fraction: 1.0, from_s: 3, until_s: 6}
+classical:
+  datacenters:
+    - {name: Edge-DC, hosts: 1, pes_per_host: 4, mips_per_pe: 1000}
+  vms:
+    - {count: 2, mips: 1000, pes: 1}
+  cloudlets:
+    - {count: 6, length_mi: 1500, pes: 1}
+quantum:
+  datacenters:
+    - name: QPU-Lab
+      nodes:
+        - {name: QPU-27, qubits: 27, quantum_volume: 64, clops: 2400}
+  qtasks:
+    - {count: 6, qubits: 4, layers: 20, shots: 1000}

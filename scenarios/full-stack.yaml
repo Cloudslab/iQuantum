@@ -1,0 +1,90 @@
+# Everything iQuantum2 simulates, in one file: a classical cloud, calibrated IBM devices, QPUTwin digital twins and a
+# fault-tolerant machine with failures and recovery, logical (error-corrected) QTasks, a repeater network, a QKD link
+# under attack, and stand-alone protocol, security and error-correction experiments.
+#   bin/iquantum2 simulate scenarios/full-stack.yaml
+# QPUTwin starts by itself (or the one at QPUTWIN_URL is used).
+name: Full-stack quantum cloud
+description: >-
+  A two-host cloud pre-processes data; a three-hop repeater chain then distributes entanglement between two labs;
+  then QTasks run on two calibrated IBM devices, two QPUTwin digital twins (executed on the twins) and a
+  100 000-qubit fault-tolerant machine that also takes two logical workloads. QNodes fail and recover on the clock
+  and the broker retries with checkpoints. A QKD link is attacked for three seconds, and seven stand-alone
+  experiments cover BB84, E91, teleportation, authentication, quantum money, surface-code thresholds and a
+  resource plan.
+seed: 11
+workflow: pipeline
+
+classical:
+  datacenters:
+    - {name: Cloud-DC, hosts: 2, pes_per_host: 4, mips_per_pe: 2000, ram_mb: 16384}
+  vms:
+    - {count: 4, mips: 2000, pes: 1, ram_mb: 4096}
+  cloudlets:
+    - {count: 8, length_mi: 40000, pes: 1}
+
+network:
+  nodes:
+    - {name: LabA, coherence_s: 1.0}
+    - {name: R1, coherence_s: 1.0}
+    - {name: R2, coherence_s: 1.0}
+    - {name: LabB, coherence_s: 1.0}
+  links:
+    - {a: LabA, b: R1, km: 30}
+    - {a: R1, b: R2, km: 30}
+    - {a: R2, b: LabB, km: 30}
+  requests:
+    - {from: LabA, to: LabB, pairs: 10, min_fidelity: 0.8, cutoff_s: 0.05}
+
+quantum:
+  datacenters:
+    - name: IBM-Cloud
+      nodes:
+        - {name: Oslo, ibm: ibm_oslo}
+        - {name: Nairobi, ibm: ibm_nairobi}
+    - name: Twin-Lab
+      nodes:
+        - {name: Forte, twin: ionq_forte}
+        - {name: Heron, twin: ibm_heron}
+    - name: FT-Center
+      nodes:
+        - {name: FT-100k, qubits: 100000, quantum_volume: 1048576, clops: 50000}
+  qtasks:
+    - {count: 10, qubits: 5, layers: 20, shots: 1024}
+    - count: 2
+      shots: 1000
+      qasm: |
+        OPENQASM 2.0;
+        include "qelib1.inc";
+        qreg q[3];
+        creg c[3];
+        h q[0];
+        cx q[0],q[1];
+        cx q[1],q[2];
+        measure q -> c;
+    - {count: 2, shots: 100, logical: {qubits: 20, depth: 400, t_gates: 2000, target_error: 0.01}}
+  faults:
+    model: exponential
+    mtbf_s: 400
+    mttr_s: 60
+    recovery: checkpoint
+    retries: 4
+    selection: least_loaded
+    outages:
+      - {node: Oslo, at_s: 50, for_s: 40}
+
+qkd:
+  - name: Lab-to-QPU
+    km: 25
+    pulses_per_block: 200000
+    block_s: 0.2
+    horizon_s: 8
+    eavesdropper: {strategy: intercept_resend, fraction: 1.0, from_s: 3, until_s: 6}
+
+experiments:
+  - {type: bb84, name: "BB84 at 50 km under photon-number splitting", km: 50, pulses: 2000000, eavesdropper: photon_number_splitting}
+  - {type: e91, name: "E91 over 10 km", km: 10, pairs: 20000}
+  - {type: teleportation, name: "Teleportation with F = 0.9 pairs", fidelity: 0.9, trials: 4000}
+  - {type: authentication, name: "Entity authentication vs impersonator", prover: impersonator, rounds: 64}
+  - {type: money, name: "Wiesner money, 20-qubit notes", qubits: 20, trials: 4000}
+  - {type: qec, name: "Rotated surface code threshold", code: surface, distances: [3, 5, 7], p: [0.02, 0.04, 0.06, 0.08, 0.10, 0.12], shots: 20000}
+  - {type: plan, name: "Chemistry kernel on FT-100k", node: FT-100k, logical_qubits: 60, depth: 5000, t_gates: 200000, target_error: 0.01}

@@ -1,0 +1,24 @@
+# A metropolitan quantum network: five nodes in a ring with a chord, three concurrent requests.
+name: Metropolitan entanglement mesh
+description: >-
+  Five nodes joined in a ring with one chord carry three concurrent entanglement requests with different
+  fidelity targets; one of them purifies its links once.
+seed: 3
+network:
+  nodes:
+    - {name: Campus, coherence_s: 0.5}
+    - {name: Hospital, coherence_s: 0.5}
+    - {name: Datacenter, coherence_s: 2.0}
+    - {name: Exchange, coherence_s: 0.5}
+    - {name: Lab, coherence_s: 1.0}
+  links:
+    - {a: Campus, b: Hospital, km: 12}
+    - {a: Hospital, b: Datacenter, km: 18}
+    - {a: Datacenter, b: Exchange, km: 15}
+    - {a: Exchange, b: Lab, km: 9}
+    - {a: Lab, b: Campus, km: 20}
+    - {a: Campus, b: Datacenter, km: 25}
+  requests:
+    - {from: Campus, to: Exchange, pairs: 30, min_fidelity: 0.85}
+    - {from: Hospital, to: Lab, pairs: 20, min_fidelity: 0.9, purification: 1}
+    - {from: Datacenter, to: Lab, pairs: 25, min_fidelity: 0.8, cutoff_s: 0.1}

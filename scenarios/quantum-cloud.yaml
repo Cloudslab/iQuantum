@@ -1,0 +1,18 @@
+# A quantum cloud of two datacenters with calibrated IBM devices, sharing a stream of QTasks.
+name: Two-site quantum cloud
+description: >-
+  Forty QTasks of five qubits are placed by iQuantum's lottery (weighted by quantum volume and CLOPS) across
+  four calibrated IBM devices in two quantum datacenters.
+seed: 5
+quantum:
+  datacenters:
+    - name: Site-North
+      nodes:
+        - {name: Oslo, ibm: ibm_oslo}
+        - {name: Lagos, ibm: ibm_lagos}
+    - name: Site-South
+      nodes:
+        - {name: Nairobi, ibm: ibm_nairobi}
+        - {name: Perth, ibm: ibm_perth}
+  qtasks:
+    - {count: 40, qubits: 5, layers: 50, shots: 4096}
