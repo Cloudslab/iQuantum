@@ -1,0 +1,50 @@
+#!/bin/sh
+# iQuantum2 launcher for Linux and macOS.
+#
+#   bin/iquantum2 list [filter]                  list the examples
+#   bin/iquantum2 run <Example> [args...]        run one example
+#   bin/iquantum2 run-all [filter] [--timeout s] run many, each in its own JVM
+#   bin/iquantum2 gui                            open the desktop application
+#   bin/iquantum2 setup                          install the bundled QPUTwin (needs uv)
+#   bin/iquantum2 qputwin status|start [twin...] the QPUTwin in use / keep one running
+#   bin/iquantum2 simulate <scenario.yaml> [--out DIR] [--no-pdf]
+#                                                run a scenario file, write its PDF report
+#
+# Builds the runnable jar on first use (needs Maven). Extra JVM options: JAVA_OPTS="-Xmx8g".
+# QPUTwin comes with iQuantum2 (qputwin/, a git submodule) and starts by itself when needed; set QPUTWIN_URL to
+# use another QPUTwin instead.
+
+set -e
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+JAR="$ROOT/modules/iquantum-examples/target/iquantum2-2.0.0.jar"
+
+if ! command -v java >/dev/null 2>&1; then
+    echo "Java was not found. Install JDK 21 or newer (see README: Installation)." >&2
+    exit 1
+fi
+version=$(java -version 2>&1 | head -n 1 | sed -E 's/.*version "([0-9]+).*/\1/')
+if [ "${version:-0}" -lt 21 ] 2>/dev/null; then
+    echo "Java $version found; iQuantum2 needs Java 21 or newer." >&2
+    exit 1
+fi
+
+if [ ! -f "$JAR" ]; then
+    # Maven if it is installed, otherwise the Maven Wrapper (downloads Maven on first use)
+    if command -v mvn >/dev/null 2>&1; then
+        MVN=mvn
+    else
+        MVN="$ROOT/mvnw"
+    fi
+    echo "Building iQuantum2 (first run only; ./setup.sh does the full setup)..."
+    if [ -f "$ROOT/.gitmodules" ] && [ ! -f "$ROOT/qputwin/pyproject.toml" ] && command -v git >/dev/null 2>&1; then
+        (cd "$ROOT" && git submodule update --init qputwin)
+    fi
+    (cd "$ROOT" && sh "$MVN" -q -B install -DskipTests)
+fi
+
+# examples read dataset/ and write output/ relative to the repository root; scenario paths given to
+# `simulate` stay relative to the folder the command was started from
+CALLER=$(pwd)
+cd "$ROOT"
+# shellcheck disable=SC2086
+exec java $JAVA_OPTS "-Diquantum.cwd=$CALLER" "-Diquantum.home=$ROOT" -jar "$JAR" "$@"
