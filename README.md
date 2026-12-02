@@ -1,84 +1,183 @@
+<div align="center">
 
-# iQuantum ![Project Status](https://img.shields.io/badge/Project-Beta%20Release-yellow) [![iQuantum Maven Build](https://github.com/Cloudslab/iQuantum/actions/workflows/maven.yml/badge.svg)](https://github.com/Cloudslab/iQuantum/actions/workflows/maven.yml)
+# iQuantum 2.0.0
 
-##  A Toolkit for Modeling and Simulation of Quantum Computing Environments
-As quantum computers become increasingly accessible through cloud services and potentially extend to edge networks in the future, the demand for efficient resource management strategies is paramount to ensure the efficient utilization of quantum computing resources. However, the limitations of employing practical quantum computing resources and the lack of quantum environment modeling toolkits have hindered the design and evaluation of quantum resource management policies. To address this challenge, we propose iQuantum, a lightweight and versatile discrete-event modeling and simulation toolkit (based on CloudSim) for quantum computing environments. iQuantum provides a set of quantum computing entities that can be customized and extended to support a wide range of different hybrid quantum computing environments, supporting research in quantum resource management (e.g., task scheduling, backend selection, hybrid task orchestration), designing and prototyping of quantum computing systems. 
+### Co-Simulation of Quantum Clouds, Quantum Communication Networks and Fault-Tolerant Quantum Computing, with Digital Twins and Ground-Truth Security Auditing
 
-<p align="center">
-<img alt="iQuantum Overview" src="documentation/figures/iQuantum-Overview.png" title="iQuantum Overview" width="500px"/>
-</p>
+[![Documentation](https://img.shields.io/badge/docs-iQuantum%202.0-0B3D78?logo=materialformkdocs&logoColor=white)](https://koustavmondal.com/iquantum2-docs/)
+[![Release](https://img.shields.io/badge/release-2.0.0-0B7285)](changelog.md)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![QPUTwin](https://img.shields.io/badge/QPUTwin-arXiv%3A2612.00700-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.00700)
+<br>
+![Java](https://img.shields.io/badge/java-21%2B-ED8B00?logo=openjdk&logoColor=white)
+![CloudSim](https://img.shields.io/badge/CloudSim-7.0.1-2E5AA8)
+![Tests](https://img.shields.io/badge/tests-358%20passing-brightgreen)
+![Examples](https://img.shields.io/badge/examples-114-6f42c1)
 
-## Main Features
-- Modeling quantum computing entities: Quantum Datacenters (QDatacenter),
-  Quantum Computers (QNode), QPU, Quantum Tasks (QTask), and Quantum Broker (QBroker).
-- Modeling classical computing entities: Classical Datacenters (CDatacenter),
-  Classical Computers (CNode), CPU, Classical Tasks (CTask), and Classical Broker (CBroker).
-- Modeling Gateways and offloading policies from edge to cloud layer.
-- Modeling QTask scheduling, qubit mapping, and quantum node selection policies for quantum computing environments.
-- Modeling Hybrid Quantum-Classical Task Orchestration in the Cloud-Edge Continuum.
-- Importing quantum nodes and workload dataset (from calibration data and QASM files) and exporting simulation results.
+**[📖 Documentation](https://koustavmondal.com/iquantum2-docs/)** &nbsp;·&nbsp;
+**[🚀 Quick start](#quick-start)** &nbsp;·&nbsp;
+**[📊 Results](#results-at-a-glance)** &nbsp;·&nbsp;
+**[📚 Publications](#publications)**
 
-## Setup and Using
-Please refer to the [Release page](https://github.com/Cloudslab/iQuantum/releases) to access the latest release of iQuantum (1.0.0-beta).
-The downloaded package contains the main jar file (`iquantum-1.0.0-beta.jar`) and the entire source code of iQuantum.
+<sub>Quantum Cloud Computing and Distributed Systems (qCLOUDS) Laboratory · School of Computing and Information Systems · The University of Melbourne</sub>
 
-### Prerequisites
-- Java SDK 17+ ([corretto-17](https://docs.aws.amazon.com/corretto/latest/corretto-17-ug/downloads-list.html) is recommended).
-- [Apache Maven](https://maven.apache.org/download.cgi) (All library management and build automation in iQuantum are handled by Maven; version 3.9+ is recommended)
-- [IntelliJ IDEA](https://www.jetbrains.com/idea/) (latest version, 2023+) is highly recommended for customizing the source code (e.g., resource management policies or other entities)
+</div>
 
-### Building from Source
-To build iQuantum from source, please follow these steps:
-1. Clone the iQuantum repository to your local machine.
-2. Open the project in IntelliJ IDEA.
-3. Build the project using Maven.
-4. The built jar file (`iquantum-1.0.0-beta.jar`) will be located in the `/modules/iquantum/target` folder.
-5. Add the built jar file to your project's classpath.
-6. You are ready to use iQuantum in your project.
+---
 
-### Modeling and Simulation Workflow
-The simulation workflow of iQuantum is illustrated as follows:
+**iQuantum 2.0** is the second major release of **iQuantum**, the open-source **discrete-event toolkit** for quantum computing environments introduced in [*Software: Practice and Experience* (2024)](https://doi.org/10.1002/spe.3331). It moves iQuantum to CloudSim 7, supports all of CloudSim 7, and simulates classical clouds, quantum processors offered as cloud services, quantum repeater networks, quantum communication and fault-tolerant execution, all on **one clock**. Everything iQuantum 1.0 offers keeps working.
 
-<img alt="iQuantum Workflow" src="documentation/figures/iQuantumFlow.png" title="iQuantum Workflow" width="400"/>
+| Layer | What iQuantum 2.0 models |
+|---|---|
+| Classical cloud | The complete CloudSim 7.0.1 engine: VMs, containers, network topologies, power-aware hosts |
+| Quantum cloud | Quantum datacenters, QNodes, QTasks, brokers and gateways; QTasks run on digital twins of seven commercial QPUs |
+| Quantum networks | Heralded entanglement, repeaters with swapping, purification, memory decoherence and routing |
+| Quantum communication | BB84 with decoy states, E91, teleportation, superdense coding and authentication, on an exact density-matrix engine |
+| Fault tolerance | Repetition, Steane, Shor and surface codes with decoders; QPU failures, retries and checkpoints |
 
-1. **Modeling**: The user defines the quantum computing environment (e.g., quantum datacenters, quantum computers, quantum tasks, and quantum brokers) using the iQuantum entities.
-   - Quantum tasks and quantum nodes can be modeled manually or automatically by importing from dataset (.csv), which can be generated from QASM files for quantum tasks (e.g., using [MQT Bench](https://www.cda.cit.tum.de/mqtbench/)) and system calibration datasheet (e.g., from [IBM Quantum](https://quantum-computing.ibm.com/lab/docs/iql/manage/systems/configuration)).
-   - Resource management policies (scheduling, mapping, backend selection, and offloading) can be customized by extending the corresponding classes (in `org.iquantum.policies` package).
-2. **Environment Setup**: The user defines the simulation parameters and start the simulation. 
-3. **Simulation**: The discrete-event simulation engine of iQuantum simulates the events in the quantum computing environment (e.g., task submission, task execution, task completion, etc.), based on the defined resource management policies.
-4. **Generating the results**: The simulation results (e.g., task execution time, backend allocation, cost of execution, etc.) can be shown or exported to a .csv file for further analysis.
+> [!NOTE]
+> iQuantum 2.0 runs its QTasks on **[QPUTwin](https://github.com/Cloudslab/QPUTwin)**, described in **[arXiv:2612.00700](https://arxiv.org/abs/2612.00700)**. All publications behind iQuantum are listed under [Publications](#publications).
 
-### Examples of Operation
-Several examples that demonstrate the use of iQuantum can be found in the `org.iquantum.examples` package, located in the `/modules/iquantum-examples` folder.
+## Documentation
 
-![iQuantum Example](documentation/figures/examples.jpg "iQuantum Example")
-- `quantum`: Examples of modeling quantum computing environments.
-- `cloudsim`: Examples of modeling classical cloud computing environments (derived from CloudSim).
-- `hybrid`: Examples of modeling hybrid quantum-classical computing environments in cloud and edge layers.
-- `experimental`: Experimental examples of extending iQuantum with new features.
+> [!TIP]
+> **Full documentation: [iQuantum 2.0 documentation](https://koustavmondal.com/iquantum2-docs/)**: installation, guides for every feature and the Studio application, the physics and the research results.
 
+| Start here | |
+|---|---|
+| [Getting started](https://koustavmondal.com/iquantum2-docs/getting-started/) | installation, quick start, example catalogue |
+| [Concepts](https://koustavmondal.com/iquantum2-docs/concepts/) | architecture, the shared clock, networks, communication, security, error correction, twins |
+| [User guide](https://koustavmondal.com/iquantum2-docs/guide/) | scenarios and reports, Studio, hybrid simulations, QKD, fault tolerance, QPUTwin |
+| [Research](https://koustavmondal.com/iquantum2-docs/research/) | validation, state-of-the-art comparison, stress testing, limitations |
 
-## Contributing
-Pull requests are welcome.
-For major changes, please open an issue first to discuss what you would like to change.
+## Highlights
 
-## References
-[1] Hoa T. Nguyen, Muhammad Usman, and Rajkumar Buyya, [iQuantum: A toolkit for modeling and simulation of quantum computing environments](https://doi.org/10.1002/spe.3331), Software: Practice and Experience, Wiley, 2024, ISSN: 1097-024X, 1–31. DOI: 10.1002/spe.3331 **(Main reference)**
+* **Digital twins in the loop.** QTasks execute on the calibration-faithful QPUTwin twins, so their run time and fidelity are computed, not assumed. QPUTwin is bundled and starts by itself.
+* **Ground-truth security audit.** The simulator knows what an eavesdropper really learned, so it checks every accepted QKD key against that truth.
+* **QKD-secured workflows.** QKD links distil key on the simulation clock and hand it to encrypted transfers, so key rate and attacks become system metrics.
+* **Scenarios to reports.** Describe an environment in YAML, run it from the command line or **iQuantum2 Studio**, and get a vector PDF report with every result.
 
-[2] Hoa T. Nguyen, Muhammad Usman, and Rajkumar Buyya, [iQuantum: A Case for Modeling and Simulation of Quantum Computing Environments](https://ieeexplore.ieee.org/document/10234319), Proceedings of the 2023 IEEE International Conference on Quantum Software (QSW 2023, IEEE CS Press, USA), Chicago, USA, July 2-8, 2023. DOI: 10.1109/QSW59989.2023.00013
+![iQuantum 2.0 architecture](https://koustavmondal.com/iquantum2-docs/assets/diagrams/readme/architecture.png)
 
-**BibTeX entry**
+## Quick start
+
+```bash
+git clone --recurse-submodules https://github.com/Cloudslab/iQuantum.git iQuantum2 && cd iQuantum2
+./setup.sh          # Linux and macOS
+setup.cmd           # Windows: cmd, PowerShell, or double-click it in Explorer
 ```
-@article{nguyen2024iquantum,
-  title         = {{iQuantum}: A toolkit for modeling and simulation of quantum computing environments},
-  author        = {Nguyen, Hoa T. and Usman, Muhammad and Buyya, Rajkumar},
-  year          = {2024},
-  journal       = {Software: Practice and Experience},
-  pages         = {1--31},
-  doi           = {https://doi.org/10.1002/spe.3331},
-  url           = {https://onlinelibrary.wiley.com/doi/abs/10.1002/spe.3331},
-}
+
+The setup script installs a missing JDK 21+, Git or uv after asking, builds with the Maven Wrapper (no Maven needed), installs QPUTwin and checks the result. Options: `--yes`, `--with-tests`, `--no-qputwin`, `--no-check`. Then:
+
+```bash
+bin/iquantum2 gui                                    # iQuantum2 Studio
+bin/iquantum2 simulate scenarios/full-stack.yaml     # a full scenario, as a PDF report
+bin/iquantum2 run QkdAttackExample                   # BB84 under attack, with the audit
+bin/iquantum2 list                                   # all 114 examples
 ```
+
+Manual installation and use as a Maven library are in the [installation guide](https://koustavmondal.com/iquantum2-docs/getting-started/installation/).
+
+## Simulate your own environment
+
+Describe the environment in YAML (or JSON); iQuantum simulates it and writes a report. No Java needed.
+
+```yaml
+name: My hybrid environment
+seed: 7
+workflow: pipeline                     # classical -> network -> quantum
+classical:
+  datacenters: [{name: Cloud-DC, hosts: 2, pes_per_host: 4, mips_per_pe: 2000}]
+  vms: [{count: 4, mips: 2000}]
+  cloudlets: [{count: 8, length_mi: 40000}]
+network:
+  nodes: [{name: LabA, coherence_s: 1.0}, {name: LabB, coherence_s: 1.0}]
+  links: [{a: LabA, b: LabB, km: 30}]
+  requests: [{from: LabA, to: LabB, pairs: 20, min_fidelity: 0.8}]
+quantum:
+  datacenters: [{name: Quantum-DC, nodes: [{name: Forte, twin: ionq_forte}, {name: Oslo, ibm: ibm_oslo}]}]
+  qtasks: [{count: 12, qubits: 5, layers: 60, shots: 2048}]
+qkd:
+  - {name: Lab-to-QPU, km: 25, eavesdropper: {strategy: intercept_resend, from_s: 3, until_s: 6}}
+```
+
+```bash
+bin/iquantum2 simulate my-env.yaml     # writes output/my-env/: report.pdf, figures/*.svg, results.csv, summary.json
+```
+
+Scenarios can also add QPU failures (`faults:`), error-corrected workloads (`logical:` QTasks) and stand-alone experiments such as BB84, E91, teleportation and Bell tests on twins. See the [scenario guide](https://koustavmondal.com/iquantum2-docs/guide/scenarios/).
+
+## iQuantum2 Studio
+
+A desktop application to build, run and read scenarios: `bin/iquantum2 gui`, or double-click the jar.
+
+| Screen | What it does |
+|---|---|
+| **Build** | Build a scenario in forms or as YAML, with every key checked as you type |
+| **Run** | Run it in its own JVM, with live output |
+| **Report** | Read the PDF pages, filter every result row, see the summary |
+| **Examples** | Search and run any of the 114 examples |
+| **QPUTwin** | Start the twins, send OpenQASM circuits and see the measured probabilities |
+| **Lab** | Run any single experiment with every parameter as a field |
+
+![Studio: building a scenario](https://koustavmondal.com/iquantum2-docs/assets/studio/02-build-general.png)
+
+## QPUTwin digital twins
+
+[QPUTwin](https://github.com/Cloudslab/QPUTwin) comes with iQuantum 2.0 as the `qputwin/` submodule and **starts by itself** whenever a scenario, an example or Studio needs a twin.
+
+| Twin | Device | Technology | Qubits |
+|---|---|---|---|
+| `quantinuum_helios` | Quantinuum Helios | trapped ion, all-to-all | 98 |
+| `ionq_forte` | IonQ Forte | trapped ion, all-to-all | 36 |
+| `rigetti_ankaa_3` | Rigetti Ankaa-3 | superconducting | 84 |
+| `iqm_emerald` | IQM Emerald | superconducting | 54 |
+| `ibm_heron` | IBM Heron r3 | superconducting | 156 |
+| `ibm_nighthawk` | IBM Nighthawk | superconducting | 120 |
+| `google_willow` | Google Willow | superconducting | 105 |
+
+The simulation clock advances by each twin's hardware-time estimate, and every QTask carries its measured counts and, optionally, its fidelity. Set `QPUTWIN_URL` to use a QPUTwin that is already running.
+
+## Examples
+
+`bin/iquantum2 list` shows all 114 examples: 83 from CloudSim 7, 14 from iQuantum and 17 for the new features.
+
+| Area | Examples |
+|---|---|
+| Quantum communication and QKD | `QkdDistanceExample` · `QkdAttackExample` · `EntanglementQkdExample` · `QuantumCommunicationExample` |
+| Quantum security | `QuantumAuthenticationExample` · `QuantumSecuredCloudExample` |
+| Quantum networks | `QuantumNetworkExample1` · `QuantumNetworkExample2` · `DistributedQuantumComputingExample` |
+| Fault tolerance and QEC | `FaultToleranceExample1` · `FaultToleranceExample2` · `QecExample1` |
+| Digital twins | `QPUTwinExample1`–`3` · `QPUTwinChshExample` · `QPUTwinHybridExample` |
+| Quantum and hybrid | `iQuantumExample1`–`8` · `iQuantumHybridExample1`–`4` · `HybridSimulationDemo` |
+| CloudSim 7 | `CloudSimExample1`–`8`, network, container, power, web and more |
+
+Run the tests with `./mvnw test` (358 tests).
+
+## Results at a glance
+
+Evaluated against iQuantum, NetSquid, SeQUeNCe, QuNetSim, Stim, PyMatching 2, Qiskit Aer and analytic theory ([details](https://koustavmondal.com/iquantum2-docs/research/comparison/)):
+
+* **iQuantum.** All 1 152 deterministic rows identical, the published sample reproduced exactly, and 16.1× faster at 1 000 QNodes.
+* **Twins vs. attribute model.** On 63 QTasks, iQuantum's `layers × shots / CLOPS` model misjudges hardware time by up to 6.7× and has no fidelity; the twins report fidelities down to 0.26.
+* **SeQUeNCe and QuNetSim.** Swap fidelity exact to 3.3 × 10⁻¹⁰, 48–1 233× faster per delivered pair than SeQUeNCe, and 552–13 273× more protocol runs per second than QuNetSim.
+* **Stim + PyMatching 2.** Union-find threshold 0.091 against 0.095 for MWPM, at 0.70–1.15× PyMatching's per-core throughput.
+* **Audit.** A photon-number-splitting attack left Eve 62 % of the raw key that a no-decoy analysis accepted; the audit flagged it.
+
+## Publications
+
+Publications related to iQuantum:
+
+1. Koustav Kumar Mondal and Rajkumar Buyya. **QPUTwin: Calibration-Faithful, Service-Oriented Digital Twins of Trapped-Ion and Superconducting Quantum Processors.** arXiv:2612.00700, 2026. [arXiv](https://arxiv.org/abs/2612.00700)
+2. Hoa T. Nguyen, Muhammad Usman and Rajkumar Buyya. **iQuantum: A Toolkit for Modeling and Simulation of Quantum Computing Environments.** *Software: Practice and Experience*, 54(6):1141–1171, 2024. [doi:10.1002/spe.3331](https://doi.org/10.1002/spe.3331)
+3. Hoa T. Nguyen, Muhammad Usman and Rajkumar Buyya. **iQuantum: A Case for Modeling and Simulation of Quantum Computing Environments.** *Proceedings of the 2023 IEEE International Conference on Quantum Software (QSW)*, pages 21–30, Chicago, USA, 2023. [doi:10.1109/QSW59989.2023.00013](https://doi.org/10.1109/QSW59989.2023.00013)
+4. Remo Andreoli, Jie Zhao, Tommaso Cucinotta and Rajkumar Buyya. **CloudSim 7G: An Integrated Toolkit for Modeling and Simulation of Future Generation Cloud Computing Environments.** *Software: Practice and Experience*, 55(6):1041–1058, 2025. [doi:10.1002/spe.3413](https://doi.org/10.1002/spe.3413)
+5. Rodrigo N. Calheiros, Rajiv Ranjan, Anton Beloglazov, César A. F. De Rose and Rajkumar Buyya. **CloudSim: A Toolkit for Modeling and Simulation of Cloud Computing Environments and Evaluation of Resource Provisioning Algorithms.** *Software: Practice and Experience*, 41(1):23–50, 2011. [doi:10.1002/spe.995](https://doi.org/10.1002/spe.995)
 
 ## License
-[Apache License v2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
+
+Apache License 2.0; see [LICENSE](LICENSE). The bundled CloudSim 7.0.1 source files keep their original licence headers.
+
+<div align="center">
+<sub>Quantum Cloud Computing and Distributed Systems (qCLOUDS) Laboratory · The University of Melbourne</sub>
+</div>
