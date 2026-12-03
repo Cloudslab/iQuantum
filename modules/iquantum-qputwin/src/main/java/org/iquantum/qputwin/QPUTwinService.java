@@ -38,7 +38,8 @@ import java.util.function.Consumer;
  * </ol>
  * Settings (system property or environment variable): {@code qputwin.autostart} / {@code QPUTWIN_AUTOSTART}
  * ({@code false} never starts QPUTwin), {@code qputwin.home} / {@code QPUTWIN_HOME} (another QPUTwin checkout),
- * {@code qputwin.twins} / {@code QPUTWIN_TWINS} (comma-separated twins to start, default all seven).
+ * {@code qputwin.twins} / {@code QPUTWIN_TWINS} (comma-separated twins to start, default all seven),
+ * {@code qputwin.uv} / {@code QPUTWIN_UV} (the uv to install QPUTwin with, default the one on the {@code PATH}).
  */
 public final class QPUTwinService {
 
@@ -433,6 +434,10 @@ public final class QPUTwinService {
         }
 
         private static String findUv() {
+            String bundled = setting("qputwin.uv", "QPUTWIN_UV");      // the uv shipped with the installers
+            if (bundled != null && Files.isExecutable(Path.of(bundled))) {
+                return bundled;
+            }
             List<Path> candidates = new ArrayList<>();
             String exe = windows() ? "uv.exe" : "uv";
             String path = System.getenv("PATH");

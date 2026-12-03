@@ -86,7 +86,8 @@ public final class Studio {
             return;
         }
         if (GraphicsEnvironment.isHeadless()) {
-            System.err.println("iQuantum2 Studio needs a desktop (no display found). Use 'bin/iquantum2 simulate "
+            System.err.println("iQuantum2 Studio needs a desktop (no display found). Use '"
+                    + System.getProperty("iquantum.command", "bin/iquantum2") + " simulate "
                     + "<scenario.yaml>' on servers.");
             System.exit(2);
         }

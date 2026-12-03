@@ -30,7 +30,7 @@ final class QPUTwinSupport {
             return QPUTwinService.ensure();
         } catch (QPUTwinException e) {
             System.out.println("QPUTwin could not be started: " + e.getMessage());
-            System.out.println("Run 'bin/iquantum2 setup' (installs the bundled QPUTwin), or start QPUTwin yourself and");
+            System.out.println("Run '" + System.getProperty("iquantum.command", "bin/iquantum2") + " setup' (installs the bundled QPUTwin), or start QPUTwin yourself and");
             System.out.println("set QPUTWIN_URL (README section \"QPUTwin\"). Skipping.");
             return null;
         }

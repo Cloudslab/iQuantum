@@ -108,13 +108,13 @@ public final class IQuantumLauncher {
             java.nio.file.Path home = org.iquantum.qputwin.QPUTwinService.install();
             System.out.println("QPUTwin: installed in " + home);
             System.out.println("Ready. QPUTwin starts by itself when a QPUTwin example, a scenario with twins or the");
-            System.out.println("desktop application needs it; 'bin/iquantum2 qputwin start' keeps one running.");
+            System.out.println("desktop application needs it; '" + command() + " qputwin start' keeps one running.");
         } catch (org.iquantum.qputwin.QPUTwinException e) {
             System.out.println("QPUTwin: " + e.getMessage());
             System.out.println("Install uv (https://docs.astral.sh/uv/getting-started/installation/):");
             System.out.println("  curl -LsSf https://astral.sh/uv/install.sh | sh                      # Linux, macOS, WSL");
             System.out.println("  powershell -c \"irm https://astral.sh/uv/install.ps1 | iex\"          # Windows");
-            System.out.println("then run 'bin/iquantum2 setup' again.");
+            System.out.println("then run '" + command() + " setup' again.");
             System.exit(1);
         }
     }
@@ -126,7 +126,7 @@ public final class IQuantumLauncher {
                 org.iquantum.qputwin.QPUTwinClient c = org.iquantum.qputwin.QPUTwinClient.fromEnvironment();
                 if (!c.isAvailable()) {
                     System.out.println("No QPUTwin answers at " + c.baseUrl() + ". iQuantum2 starts the bundled one "
-                            + "when it is needed, or run 'bin/iquantum2 qputwin start'.");
+                            + "when it is needed, or run '" + command() + " qputwin start'.");
                     return;
                 }
                 System.out.println("QPUTwin at " + c.baseUrl() + ":");
@@ -150,6 +150,11 @@ public final class IQuantumLauncher {
                 System.out.println("twins: " + String.join(", ", org.iquantum.qputwin.QPUTwinService.TWINS));
             }
         }
+    }
+
+    /** @return how the user starts the launcher: {@code bin/iquantum2} in a clone, {@code iquantum2} when installed */
+    static String command() {
+        return System.getProperty("iquantum.command", "bin/iquantum2");
     }
 
     private static void usage() {
@@ -192,6 +197,7 @@ public final class IQuantumLauncher {
             }
         }
         names.remove(IQuantumLauncher.class.getName());
+        names.remove(Installed.class.getName());
         return new ArrayList<>(names);
     }
 

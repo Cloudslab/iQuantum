@@ -36,6 +36,7 @@ class LauncherTest {
             assertTrue(all.contains(expected), expected);
         }
         assertFalse(all.contains(IQuantumLauncher.class.getName()));
+        assertFalse(all.contains(Installed.class.getName()));
     }
 
     @Test
