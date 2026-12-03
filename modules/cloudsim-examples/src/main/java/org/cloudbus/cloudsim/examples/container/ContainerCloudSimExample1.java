@@ -400,7 +400,13 @@ public class ContainerCloudSimExample1 {
             throws FileNotFoundException {
         String inputFolderName = ContainerCloudSimExample1.class.getClassLoader().getResource("workload/planetlab").getPath();
 
-        java.io.File inputFolder1 = new java.io.File("modules/cloudsim-examples/src/main/resources/workload/planetlab/");
+        java.io.File inputFolder1;                    // the traces on the classpath, in a clone and in the installers
+        try {
+            inputFolder1 = new java.io.File(ContainerCloudSimExample1.class.getClassLoader()
+                    .getResource("workload/planetlab").toURI());
+        } catch (java.net.URISyntaxException e) {
+            throw new FileNotFoundException(e.getMessage());
+        }
         ArrayList<Cloudlet> cloudletList = new ArrayList<>();
         long fileSize = 300L;
         long outputSize = 300L;
