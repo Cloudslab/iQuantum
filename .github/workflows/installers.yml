@@ -1,0 +1,276 @@
+name: Installers
+
+# Builds the Windows installer, the Debian package and the AppImage, installs each one on clean systems and tests it
+# end to end. A version tag (v2.0.0) also attaches them to the GitHub release.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Also run all 114 examples from every installation
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  FULL: ${{ github.event_name != 'workflow_dispatch' || inputs.full }}
+
+jobs:
+  jar:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: astral-sh/setup-uv@v6
+      - name: Build and run every test
+        run: xvfb-run -a ./mvnw -B install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: modules/iquantum-examples/target/iquantum2-2.0.0.jar
+          if-no-files-found: error
+
+  linux:
+    name: Build .deb and AppImage
+    needs: jar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: modules/iquantum-examples/target
+      - name: Debian package
+        run: bash packaging/package.sh deb
+      - name: AppImage
+        run: bash packaging/package.sh appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            packaging/target/*.deb
+            packaging/target/*.AppImage
+          if-no-files-found: error
+
+  windows:
+    name: Build .exe
+    needs: jar
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: modules/iquantum-examples/target
+      - name: WiX Toolset
+        shell: pwsh
+        run: |
+          $wix = Get-ChildItem 'C:\Program Files (x86)' -Filter 'WiX Toolset v3*' -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $wix) { choco install wixtoolset --no-progress -y; $wix = Get-ChildItem 'C:\Program Files (x86)' -Filter 'WiX Toolset v3*' -Directory | Select-Object -First 1 }
+          Join-Path $wix.FullName 'bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Windows installer
+        run: bash packaging/package.sh exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: packaging/target/*.exe
+          if-no-files-found: error
+
+  test-deb:
+    name: Test .deb on ${{ matrix.image }}
+    needs: linux
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04', 'ubuntu:22.04', 'debian:12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: dist
+      - name: Install with apt
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq ./dist/iquantum2_2.0.0_amd64.deb
+          dpkg -s iquantum2 | grep -E '^(Status|Version|Depends)'
+          test -x /usr/bin/iquantum2 && test -x /usr/bin/iquantum2-studio
+          test -f /usr/share/applications/iquantum2-studio.desktop
+          apt-get install -y -qq xvfb xauth x11-utils imagemagick ca-certificates
+          useradd -m tester
+      - name: Test as a user
+        run: |
+          quick=--quick
+          [ "$FULL" = true ] && [ "${{ matrix.image }}" = ubuntu:24.04 ] && quick=
+          su tester -c "IQ_TEST_ARTIFACTS=/tmp/artifacts xvfb-run -a -s '-screen 0 1600x1000x24' bash packaging/test-installed.sh iquantum2 --studio iquantum2-studio $quick"
+      - name: Remove with apt
+        if: always()
+        run: |
+          apt-get remove -y -qq iquantum2
+          test ! -e /opt/iquantum2 && test ! -e /usr/bin/iquantum2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-deb-${{ strategy.job-index }}
+          path: /tmp/artifacts
+
+  test-appimage:
+    name: Test AppImage on ${{ matrix.image }}
+    needs: linux
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'fedora:41']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: dist
+      - name: Desktop libraries
+        run: |
+          if command -v apt-get >/dev/null; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq libfreetype6 libfontconfig1 fonts-dejavu-core libx11-6 libxext6 libxi6 libxrender1 \
+              libxtst6 xvfb xauth x11-utils imagemagick ca-certificates
+          else
+            dnf install -y -q freetype fontconfig dejavu-sans-fonts libX11 libXext libXi libXrender libXtst \
+              xorg-x11-server-Xvfb xauth xwininfo ImageMagick which findutils util-linux shadow-utils
+          fi
+          useradd -m tester
+          install -m 755 dist/iQuantum2-2.0.0-x86_64.AppImage /usr/local/bin/iQuantum2.AppImage
+          printf '#!/bin/sh\nexec /usr/local/bin/iQuantum2.AppImage studio "$@"\n' > /usr/local/bin/iq-studio
+          chmod 755 /usr/local/bin/iq-studio
+      - name: Test as a user
+        run: |
+          quick=--quick
+          [ "$FULL" = true ] && [ "${{ matrix.image }}" = fedora:41 ] && quick=
+          su tester -c "APPIMAGE_EXTRACT_AND_RUN=1 IQ_TEST_ARTIFACTS=/tmp/artifacts xvfb-run -a -s '-screen 0 1600x1000x24' bash packaging/test-installed.sh /usr/local/bin/iQuantum2.AppImage --studio /usr/local/bin/iq-studio $quick"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-appimage-${{ strategy.job-index }}
+          path: /tmp/artifacts
+
+  test-exe:
+    name: Test .exe on Windows
+    needs: windows
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: dist
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem dist\*.exe | Select-Object -First 1).FullName
+          $p = Start-Process -FilePath $exe -ArgumentList '/quiet', '/norestart', '/l*v', "$env:RUNNER_TEMP\install.log" -PassThru
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); throw 'the installer did not finish in 10 minutes' }
+          Write-Host "installer exit code $($p.ExitCode)"
+          $dir = 'C:\Program Files\iQuantum2'
+          Get-ChildItem $dir | Format-Table Name, Length
+          if (-not (Test-Path "$dir\iquantum2.exe") -or -not (Test-Path "$dir\iQuantum2 Studio.exe")) { throw 'launchers missing' }
+          $menu = Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'iQuantum2*.lnk'
+          $desk = Get-ChildItem "$env:PUBLIC\Desktop" -Filter 'iQuantum2*.lnk' -ErrorAction SilentlyContinue
+          Write-Host "start menu: $($menu.FullName)"; Write-Host "desktop: $($desk.FullName)"
+          if (-not $menu) { throw 'no Start menu shortcut' }
+      - name: Test as a user
+        run: |
+          quick=--quick
+          [ "$FULL" = true ] && quick=
+          IQ_TEST_ARTIFACTS="$RUNNER_TEMP/artifacts" bash packaging/test-installed.sh "/c/Program Files/iQuantum2/iquantum2.exe" $quick
+      - name: Studio window
+        shell: pwsh
+        run: |
+          $env:IQUANTUM2_HOME = "$env:RUNNER_TEMP\studio-home"
+          Start-Process -FilePath 'C:\Program Files\iQuantum2\iQuantum2 Studio.exe'
+          $w = $null
+          for ($i = 0; $i -lt 90 -and -not $w; $i++) {
+            Start-Sleep -Seconds 1
+            $w = Get-Process | Where-Object { $_.MainWindowTitle -like 'iQuantum2 Studio*' } | Select-Object -First 1
+          }
+          if (-not $w) { throw 'the Studio window did not open' }
+          Write-Host "window '$($w.MainWindowTitle)' from $($w.ProcessName) ($($w.Id))"
+          Start-Sleep -Seconds 4
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\artifacts" | Out-Null
+          $bmp.Save("$env:RUNNER_TEMP\artifacts\studio-window.png")
+          Get-Process | Where-Object { $_.MainWindowTitle -like 'iQuantum2 Studio*' -or $_.Path -like 'C:\Program Files\iQuantum2\*' } | Stop-Process -Force
+      - name: Uninstall
+        if: always()
+        shell: pwsh
+        run: |
+          $keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          $app = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'iQuantum2*' } | Select-Object -First 1
+          if (-not $app) { throw 'iQuantum2 is not registered as installed' }
+          Write-Host "uninstalling $($app.DisplayName) $($app.DisplayVersion)"
+          $p = Start-Process msiexec.exe -ArgumentList '/x', $app.PSChildName, '/qn', '/norestart' -Wait -PassThru
+          Write-Host "msiexec exit code $($p.ExitCode)"
+          if (Test-Path 'C:\Program Files\iQuantum2\iquantum2.exe') { throw 'files left after uninstalling' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-exe
+          path: ${{ runner.temp }}/artifacts
+
+  release:
+    name: Attach to the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test-deb, test-appimage, test-exe]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: '{linux-packages,windows-installer}'
+          merge-multiple: true
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "iQuantum ${GITHUB_REF_NAME#v}" --notes ""
+          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber dist/*
