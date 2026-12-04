@@ -5,6 +5,8 @@ import org.cloudbus.cloudsim.examples.network.NetworkExample1;
 import org.cloudbus.cloudsim.examples.network.NetworkExample2;
 import org.cloudbus.cloudsim.examples.network.NetworkExample3;
 import org.cloudbus.cloudsim.examples.network.NetworkExample4;
+import org.cloudbus.cloudsim.NetworkTopology;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 
@@ -24,6 +26,25 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class NetworkExampleTest {
     private static final String[] empty = new String[0];
+
+    /**
+     * The network examples build CloudSim's static network topology, which {@code CloudSim.init} does not reset;
+     * left in place, its link delays would reach the examples that other test classes run in the same JVM.
+     */
+    @AfterEach
+    public void forgetTheTopology() {
+        Topology.reset();
+    }
+
+    private static final class Topology extends NetworkTopology {
+        static void reset() {
+            graph = null;
+            map = null;
+            delayMatrix = null;
+            bwMatrix = null;
+            nextIdx = 0;
+        }
+    }
 
     @Test
     public void runNetworkExample1() {
