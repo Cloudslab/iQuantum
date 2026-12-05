@@ -1,7 +1,8 @@
 name: Installers
 
-# Builds the Windows installer, the Debian package and the AppImage, installs each one on clean systems and tests it
-# end to end. A version tag (v2.0.0) also attaches them to the GitHub release.
+# Builds the Windows installer, the macOS disk images (Apple Silicon and Intel), the Debian package and the AppImage,
+# installs each one on clean systems and tests it end to end. A version tag (v2.0.0) also attaches them to the GitHub
+# release iQuantum-2.0.0.
 
 on:
   push:
@@ -122,8 +123,8 @@ jobs:
         run: |
           export DEBIAN_FRONTEND=noninteractive
           apt-get update -qq
-          apt-get install -y -qq ./dist/iquantum2_2.0.0_amd64.deb
-          dpkg -s iquantum2 | grep -E '^(Status|Version|Depends)'
+          apt-get install -y -qq ./dist/iquantum_2.0.0_amd64.deb
+          dpkg -s iquantum | grep -E '^(Status|Version|Depends)'
           test -x /usr/bin/iquantum2 && test -x /usr/bin/iquantum2-studio
           test -f /usr/share/applications/iquantum2-studio.desktop
           apt-get install -y -qq xvfb xauth x11-utils imagemagick ca-certificates
@@ -136,7 +137,7 @@ jobs:
       - name: Remove with apt
         if: always()
         run: |
-          apt-get remove -y -qq iquantum2
+          apt-get remove -y -qq iquantum
           test ! -e /opt/iquantum2 && test ! -e /usr/bin/iquantum2
       - uses: actions/upload-artifact@v4
         if: always()
@@ -171,7 +172,7 @@ jobs:
               xorg-x11-server-Xvfb xauth xwininfo ImageMagick which findutils util-linux shadow-utils
           fi
           useradd -m tester
-          install -m 755 dist/iQuantum2-2.0.0-x86_64.AppImage /usr/local/bin/iQuantum2.AppImage
+          install -m 755 dist/iQuantum-2.0.0-x86_64.AppImage /usr/local/bin/iQuantum2.AppImage
           printf '#!/bin/sh\nexec /usr/local/bin/iQuantum2.AppImage studio "$@"\n' > /usr/local/bin/iq-studio
           chmod 755 /usr/local/bin/iq-studio
       - name: Test as a user
@@ -244,7 +245,7 @@ jobs:
         run: |
           $keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
           $app = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'iQuantum2*' } | Select-Object -First 1
-          if (-not $app) { throw 'iQuantum2 is not registered as installed' }
+          if (-not $app) { throw 'iQuantum is not registered as installed' }
           Write-Host "uninstalling $($app.DisplayName) $($app.DisplayVersion)"
           $p = Start-Process msiexec.exe -ArgumentList '/x', $app.PSChildName, '/qn', '/norestart' -Wait -PassThru
           Write-Host "msiexec exit code $($p.ExitCode)"
@@ -255,10 +256,77 @@ jobs:
           name: test-exe
           path: ${{ runner.temp }}/artifacts
 
+  macos:
+    name: Build and test .dmg on ${{ matrix.name }}
+    needs: jar
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Apple Silicon
+            runner: macos-15
+          - name: Intel
+            runner: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: modules/iquantum-examples/target
+      - name: Disk image
+        run: bash packaging/package.sh dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.runner }}
+          path: packaging/target/*.dmg
+          if-no-files-found: error
+      - name: Install from the disk image
+        run: |
+          dmg=$(ls packaging/target/*.dmg)
+          echo "$dmg: $(du -h "$dmg" | cut -f1), $(uname -m)"
+          mnt=$(hdiutil attach -nobrowse -noautoopen "$dmg" | awk -F '\t' '/\/Volumes\//{print $NF}')
+          ls "$mnt"
+          cp -R "$mnt/iQuantum2 Studio.app" /Applications/
+          hdiutil detach "$mnt"
+          xattr -dr com.apple.quarantine "/Applications/iQuantum2 Studio.app" || true
+          codesign --verify --deep --strict "/Applications/iQuantum2 Studio.app"
+          file "/Applications/iQuantum2 Studio.app/Contents/MacOS/iquantum2"
+      - name: Test as a user
+        run: |
+          quick=--quick
+          [ "$FULL" = true ] && [ "${{ matrix.runner }}" = macos-15 ] && quick=
+          IQ_TEST_ARTIFACTS="$RUNNER_TEMP/artifacts" bash packaging/test-installed.sh \
+            "/Applications/iQuantum2 Studio.app/Contents/MacOS/iquantum2" $quick
+      - name: Studio window
+        run: |
+          export IQUANTUM2_HOME="$RUNNER_TEMP/studio-home"
+          open -a "/Applications/iQuantum2 Studio.app"
+          for i in $(seq 1 90); do
+            pgrep -f 'IQuantumLauncher gui' >/dev/null && break
+            sleep 1
+          done
+          sleep 20
+          pgrep -fl 'IQuantumLauncher gui' || { echo 'Studio is not running'; exit 1; }
+          mkdir -p "$RUNNER_TEMP/artifacts"
+          screencapture -x "$RUNNER_TEMP/artifacts/studio-window.png" || true
+          pkill -f 'iQuantum2 Studio.app' || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-macos-${{ matrix.runner }}
+          path: ${{ runner.temp }}/artifacts
+
   release:
     name: Attach to the release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test-deb, test-appimage, test-exe]
+    needs: [test-deb, test-appimage, test-exe, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -266,12 +334,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
-          pattern: '{linux-packages,windows-installer}'
+          pattern: '{linux-packages,windows-installer,macos-*}'
           merge-multiple: true
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "iQuantum ${GITHUB_REF_NAME#v}" --notes ""
+            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "iQuantum-${GITHUB_REF_NAME#v}" --notes ""
           gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber dist/*

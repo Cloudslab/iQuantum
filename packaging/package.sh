@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Builds the iQuantum2 installers from the runnable jar, with a bundled Java runtime and the bundled QPUTwin.
+# Builds the iQuantum 2.0 installers from the runnable jar, with a bundled Java runtime and the bundled QPUTwin.
 #
 #   packaging/package.sh deb        Debian/Ubuntu package (on Linux)
 #   packaging/package.sh appimage   AppImage (on Linux)
 #   packaging/package.sh exe        Windows installer (on Windows, in Git Bash; needs the WiX Toolset)
+#   packaging/package.sh dmg        macOS disk image for the Mac it runs on (Apple Silicon or Intel)
 #   packaging/package.sh image      only the application folder
 #
 # Needs JAVA_HOME pointing to a JDK 21 or newer (for jlink and jpackage) and the jar built with
@@ -21,6 +22,7 @@ TYPE=${1:-}
 VENDOR="qCLOUDS Lab, The University of Melbourne"
 DESCRIPTION="Co-simulation of quantum clouds, quantum communication networks and fault-tolerant quantum computing"
 COPYRIGHT="Copyright 2023-2026 qCLOUDS Lab, The University of Melbourne"
+MAINTAINER="qCLOUDS Lab <koustav@koustavmondal.com>"
 UPGRADE_UUID=6c0a8a1e-6f0b-4c79-9f43-2b6e1d0a9b52
 MODULES=java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,\
 java.scripting,java.sql,java.xml,jdk.charsets,jdk.crypto.ec,jdk.jcmd,jdk.unsupported,jdk.zipfs
@@ -34,8 +36,9 @@ esac
 case "$TYPE" in
     deb | appimage) [ "$OS" = linux ] || { echo "$TYPE is built on Linux" >&2; exit 1; } ;;
     exe) [ "$OS" = windows ] || { echo "exe is built on Windows" >&2; exit 1; } ;;
+    dmg) [ "$OS" = mac ] || { echo "dmg is built on macOS" >&2; exit 1; } ;;
     image) ;;
-    *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+    *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
 [ -n "${JAVA_HOME:-}" ] || { echo "set JAVA_HOME to a JDK 21 or newer" >&2; exit 1; }
 [ -f "$JAR" ] || { echo "$JAR not found: run ./mvnw install -DskipTests first" >&2; exit 1; }
@@ -44,9 +47,10 @@ JB="$JAVA_HOME/bin"
 EXE=""
 [ "$OS" = windows ] && EXE=.exe
 
-# Windows keeps the Studio launcher apart from the command-line launcher, because its file names ignore case
-if [ "$OS" = windows ]; then APP="iQuantum2 Studio"; SECOND=iquantum2;
-else APP=iquantum2; SECOND=iquantum2-studio; fi
+# Windows and macOS open Studio from the application itself and keep the command-line launcher next to it (their
+# file names ignore case); Linux installs both commands
+if [ "$OS" = linux ]; then APP=iquantum2; SECOND=iquantum2-studio;
+else APP="iQuantum2 Studio"; SECOND=iquantum2; fi
 
 log() { printf '\n== %s\n' "$*"; }
 
@@ -84,9 +88,12 @@ stage() {
             unzip -oq "$OUT/tools/uv-windows.zip" -d "$OUT/tools/uv-windows"
             cp "$OUT/tools/uv-windows/uv.exe" "$OUT/input/uv/uv.exe" ;;
         mac)
-            fetch "$base/uv-aarch64-apple-darwin.tar.gz" "$OUT/tools/uv-mac.tar.gz"
-            tar -xzf "$OUT/tools/uv-mac.tar.gz" -C "$OUT/tools"
-            cp "$OUT/tools/uv-aarch64-apple-darwin/uv" "$OUT/input/uv/uv" ;;
+            local target=aarch64-apple-darwin
+            [ "$(uname -m)" = x86_64 ] && target=x86_64-apple-darwin
+            fetch "$base/uv-$target.tar.gz" "$OUT/tools/uv-$target.tar.gz"
+            tar -xzf "$OUT/tools/uv-$target.tar.gz" -C "$OUT/tools"
+            cp "$OUT/tools/uv-$target/uv" "$OUT/input/uv/uv"
+            chmod 755 "$OUT/input/uv/uv" ;;
     esac
     printf 'uv %s (https://github.com/astral-sh/uv), licensed under MIT or Apache-2.0.\n' "$UV_VERSION" \
         > "$OUT/input/uv/README.txt"
@@ -102,9 +109,15 @@ image() {
     stage
     runtime
     log "building the application image"
-    local icon="$ROOT/packaging/icons/iquantum2.png" props="$OUT/launcher.properties"
+    local icon="$ROOT/packaging/icons/iquantum2.png" props="$OUT/launcher.properties" extra=()
     local main_opts="-Diquantum.dist=\$APPDIR -Xmx128m"
-    if [ "$OS" = windows ]; then
+    if [ "$OS" = mac ]; then
+        icon="$ROOT/packaging/icons/iquantum2.icns"
+        main_opts="-Diquantum.dist=\$APPDIR -Diquantum.launcher=studio -Xmx128m"
+        extra=(--mac-package-identifier org.cloudbus.iquantum --mac-package-name "iQuantum2 Studio")
+        printf '%s\n' 'main-class=org.iquantum.examples.Installed' \
+            'java-options=-Diquantum.dist=$APPDIR -Xmx128m' > "$props"
+    elif [ "$OS" = windows ]; then
         icon="$ROOT/packaging/icons/iquantum2.ico"
         main_opts="-Diquantum.dist=\$APPDIR -Diquantum.launcher=studio -Xmx128m"
         # the console launcher gets no shortcuts: from a shortcut it would only print its usage and close
@@ -117,7 +130,8 @@ image() {
     "$JB/jpackage$EXE" --type app-image --dest "$OUT/image" --name "$APP" --app-version "$VERSION" \
         --vendor "$VENDOR" --description "$DESCRIPTION" --copyright "$COPYRIGHT" --icon "$icon" \
         --input "$OUT/input" --main-jar "iquantum2-$VERSION.jar" --main-class org.iquantum.examples.Installed \
-        --runtime-image "$OUT/runtime" --java-options "$main_opts" --add-launcher "$SECOND=$props"
+        --runtime-image "$OUT/runtime" --java-options "$main_opts" --add-launcher "$SECOND=$props" \
+        ${extra[@]+"${extra[@]}"}
 }
 
 # the permissions a package installs, whatever the file system gave: files 644, programs 755
@@ -134,7 +148,7 @@ deb() {
     local root="$OUT/deb" arch size
     arch=$(dpkg --print-architecture)
     rm -rf "$root"
-    mkdir -p "$root/opt" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/share/doc/iquantum2" \
+    mkdir -p "$root/opt" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/share/doc/iquantum" \
         "$root/usr/share/icons/hicolor/scalable/apps" "$root/DEBIAN"
     cp -R "$OUT/image/iquantum2" "$root/opt/iquantum2"
     permissions "$root/opt/iquantum2"
@@ -145,13 +159,13 @@ deb() {
     cp "$ROOT/packaging/icons/iquantum2.png" "$root/usr/share/icons/hicolor/256x256/apps/iquantum2.png"
     cp "$ROOT/packaging/icons/iquantum2.png" "$root/usr/share/pixmaps/iquantum2.png"
     desktop_file /opt/iquantum2/bin/iquantum2-studio > "$root/usr/share/applications/iquantum2-studio.desktop"
-    copyright > "$root/usr/share/doc/iquantum2/copyright"
+    copyright > "$root/usr/share/doc/iquantum/copyright"
     find "$root/usr" -type d -exec chmod 755 {} +
     find "$root/usr" -type f -exec chmod 644 {} +
 
     size=$(du -sk --exclude=DEBIAN "$root" | cut -f1)
     cat > "$root/DEBIAN/control" <<EOF
-Package: iquantum2
+Package: iquantum
 Version: $VERSION
 Section: science
 Priority: optional
@@ -159,10 +173,10 @@ Architecture: $arch
 Installed-Size: $size
 Depends: libc6, zlib1g, libfreetype6, libfontconfig1, libx11-6, libxext6, libxi6, libxrender1, libxtst6
 Recommends: libasound2t64 | libasound2, fonts-dejavu-core
-Maintainer: qCLOUDS Lab <koustav@koustavmondal.com>
+Maintainer: $MAINTAINER
 Homepage: https://github.com/Cloudslab/iQuantum
 Description: $DESCRIPTION
- iQuantum2 simulates classical clouds, quantum processors offered as cloud services,
+ iQuantum 2.0 simulates classical clouds, quantum processors offered as cloud services,
  quantum repeater networks, quantum communication with QKD and fault-tolerant,
  error-corrected execution on one CloudSim 7 clock. It includes iQuantum2 Studio,
  the command-line launcher with 114 examples, a Java runtime and the QPUTwin
@@ -178,8 +192,8 @@ EOF
     cp "$root/DEBIAN/postinst" "$root/DEBIAN/postrm"
     chmod 755 "$root/DEBIAN" "$root/DEBIAN/postinst" "$root/DEBIAN/postrm"
     chmod 644 "$root/DEBIAN/control"
-    dpkg-deb --root-owner-group -Zxz --build "$root" "$OUT/iquantum2_${VERSION}_${arch}.deb"
-    log "built $OUT/iquantum2_${VERSION}_${arch}.deb"
+    dpkg-deb --root-owner-group -Zxz --build "$root" "$OUT/iquantum_${VERSION}_${arch}.deb"
+    log "built $OUT/iquantum_${VERSION}_${arch}.deb"
 }
 
 appimage() {
@@ -209,8 +223,8 @@ EOF
     tool="$OUT/tools/appimagetool-$arch.AppImage"
     fetch "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$arch.AppImage" "$tool"
     chmod 755 "$tool"
-    ARCH=$arch APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream "$dir" "$OUT/iQuantum2-$VERSION-$arch.AppImage"
-    log "built $OUT/iQuantum2-$VERSION-$arch.AppImage"
+    ARCH=$arch APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream "$dir" "$OUT/iQuantum-$VERSION-$arch.AppImage"
+    log "built $OUT/iQuantum-$VERSION-$arch.AppImage"
 }
 
 exe() {
@@ -220,8 +234,25 @@ exe() {
         --app-version "$VERSION" --vendor "$VENDOR" --description "$DESCRIPTION" --copyright "$COPYRIGHT" \
         --license-file "$ROOT/LICENSE" --install-dir iQuantum2 --win-menu --win-menu-group iQuantum2 \
         --win-shortcut --win-dir-chooser --win-upgrade-uuid "$UPGRADE_UUID"
-    mv -f "$OUT/$APP-$VERSION.exe" "$OUT/iQuantum2-$VERSION-windows-x64.exe"
-    log "built $OUT/iQuantum2-$VERSION-windows-x64.exe"
+    mv -f "$OUT/$APP-$VERSION.exe" "$OUT/iQuantum-$VERSION-windows-x64.exe"
+    log "built $OUT/iQuantum-$VERSION-windows-x64.exe"
+}
+
+dmg() {
+    image
+    local app="$OUT/image/$APP.app" arch=arm64
+    [ "$(uname -m)" = x86_64 ] && arch=x64
+    log "signing the application (ad hoc)"
+    chmod 755 "$app/Contents/app/uv/uv" "$app/Contents/runtime/Contents/Home/bin/"*
+    codesign --force --deep --sign - "$app"
+    codesign --verify --deep --strict "$app"
+    log "building the macOS disk image"
+    "$JB/jpackage" --type dmg --app-image "$app" --dest "$OUT" --name "$APP" --app-version "$VERSION" \
+        --vendor "$VENDOR" --description "$DESCRIPTION" --copyright "$COPYRIGHT" \
+        --license-file "$ROOT/LICENSE" --mac-package-identifier org.cloudbus.iquantum \
+        --mac-package-name "iQuantum2 Studio"
+    mv -f "$OUT/$APP-$VERSION.dmg" "$OUT/iQuantum-$VERSION-macos-$arch.dmg"
+    log "built $OUT/iQuantum-$VERSION-macos-$arch.dmg"
 }
 
 desktop_file() {   # command
@@ -243,13 +274,13 @@ EOF
 copyright() {
     cat <<EOF
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: iQuantum2
+Upstream-Name: iQuantum
 Source: https://github.com/Cloudslab/iQuantum
 
 Files: *
 Copyright: 2023-2026 qCLOUDS Lab, The University of Melbourne
 License: Apache-2.0
- iQuantum2 includes the CloudSim 7.0.1 engine, whose source files keep their original
+ iQuantum 2.0 includes the CloudSim 7.0.1 engine, whose source files keep their original
  licence headers, the QPUTwin digital twins (Apache-2.0), uv (MIT or Apache-2.0) and
  an OpenJDK runtime (GPL-2.0 with the Classpath Exception).
  .
@@ -263,4 +294,5 @@ case "$TYPE" in
     deb) deb ;;
     appimage) appimage ;;
     exe) exe ;;
+    dmg) dmg ;;
 esac

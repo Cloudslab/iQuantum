@@ -66,10 +66,12 @@
 | System | Download | Then |
 |---|---|---|
 | Windows 10 and 11 | `iQuantum-2.0.0-windows-x64.exe` | open **iQuantum2 Studio** from the Start menu; the command line is `iquantum2.exe` in `C:\Program Files\iQuantum2` |
+| macOS, Apple Silicon | `iQuantum-2.0.0-macos-arm64.dmg` | drag **iQuantum2 Studio** to Applications; the command line is `/Applications/iQuantum2 Studio.app/Contents/MacOS/iquantum2` |
+| macOS, Intel | `iQuantum-2.0.0-macos-x64.dmg` | the same as on Apple Silicon |
 | Debian, Ubuntu | `iquantum_2.0.0_amd64.deb` | `sudo apt install ./iquantum_2.0.0_amd64.deb`, then `iquantum2-studio` or `iquantum2` |
 | Other Linux | `iQuantum-2.0.0-x86_64.AppImage` | `chmod +x` it and run it: without arguments it opens Studio, with arguments it is `iquantum2` |
 
-The installers are not code-signed yet. On Windows, SmartScreen asks you to confirm the first start.
+The installers are not code-signed yet. On Windows, SmartScreen asks you to confirm the first start; on macOS, allow the app once in **System Settings → Privacy & Security → Open Anyway**.
 
 **From source:**
 

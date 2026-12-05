@@ -53,6 +53,18 @@ public final class Installed {
         cmd.add("-Diquantum.home=" + home);
         cmd.add("-Diquantum.cwd=" + System.getProperty("user.dir"));
         cmd.add("-Diquantum.command=iquantum2");
+        if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")) {
+            // the Dock shows the application's name and icon, not those of the java process
+            cmd.add("-Xdock:name=iQuantum2 Studio");
+            cmd.add("-Dapple.awt.application.name=iQuantum2 Studio");
+            Path resources = dist.getParent() == null ? null : dist.getParent().resolve("Resources");
+            if (resources != null && Files.isDirectory(resources)) {
+                try (Stream<Path> files = Files.list(resources)) {
+                    files.filter(f -> f.toString().endsWith(".icns")).findFirst()
+                            .ifPresent(icon -> cmd.add("-Xdock:icon=" + icon));
+                }
+            }
+        }
         if (System.getenv("QPUTWIN_HOME") == null && Files.isDirectory(home.resolve("qputwin"))) {
             cmd.add("-Dqputwin.home=" + home.resolve("qputwin"));
         }
