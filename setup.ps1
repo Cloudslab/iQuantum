@@ -10,8 +10,8 @@
     5. Checks the result: lists the examples, simulates a scenario and runs a circuit on a QPUTwin twin.
 
     Runs on Windows PowerShell 5.1 (part of Windows) and PowerShell 7. A log is written to output\setup.log.
-    QPUTwin is made for Linux; if it does not start natively, iQuantum2 still works without twins, and QPUTwin can
-    run in WSL2 (see the README).
+    QPUTwin runs natively on Windows. If its installation fails, iQuantum2 still works without twins, and setup
+    can be run again once the problem is fixed.
 
 .PARAMETER Yes
     Install missing prerequisites without asking.
@@ -338,8 +338,8 @@ function Install-QPUTwin {
         Write-Ok 'QPUTwin is installed; it starts by itself when a run needs it'
         return $true
     }
-    Write-Problem ('QPUTwin could not be installed natively. iQuantum2 works without twins; to use them, run ' +
-        'QPUTwin in WSL2 and set QPUTWIN_URL (README, section QPUTwin).')
+    Write-Problem ('QPUTwin could not be installed; see output\setup.log. iQuantum2 works without twins; run ' +
+        'setup.cmd again once the problem is fixed, or set QPUTWIN_URL to a QPUTwin that is already running.')
     return $false
 }
 
@@ -365,7 +365,7 @@ function Test-Installation {
             Write-Ok 'QPUTwin starts and runs circuits on its twins'
         }
         else {
-            Write-Problem 'QPUTwin did not run the circuit; see output\qputwin\ and the README (QPUTwin in WSL2)'
+            Write-Problem 'QPUTwin did not run the circuit; see the logs in output\qputwin\'
         }
     }
 }
