@@ -246,11 +246,11 @@ dmg() {
     chmod 755 "$app/Contents/app/uv/uv" "$app/Contents/runtime/Contents/Home/bin/"*
     codesign --force --deep --sign - "$app"
     codesign --verify --deep --strict "$app"
+    # no --license-file: a license agreement would have to be accepted before the image opens; the LICENSE is in the app
     log "building the macOS disk image"
     "$JB/jpackage" --type dmg --app-image "$app" --dest "$OUT" --name "$APP" --app-version "$VERSION" \
         --vendor "$VENDOR" --description "$DESCRIPTION" --copyright "$COPYRIGHT" \
-        --license-file "$ROOT/LICENSE" --mac-package-identifier org.cloudbus.iquantum \
-        --mac-package-name "iQuantum2 Studio"
+        --mac-package-identifier org.cloudbus.iquantum --mac-package-name "iQuantum2 Studio"
     mv -f "$OUT/$APP-$VERSION.dmg" "$OUT/iQuantum-$VERSION-macos-$arch.dmg"
     log "built $OUT/iQuantum-$VERSION-macos-$arch.dmg"
 }
