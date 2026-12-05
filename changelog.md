@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [2.0.0] - 2026-12-01 (iQuantum2)
 ### Added
+- Installers that include a Java runtime, iQuantum2 Studio, every example and QPUTwin: a Windows installer
+  (`.exe`), a Debian/Ubuntu package (`.deb`) and an AppImage for other Linux systems, built and tested on clean
+  systems by `.github/workflows/installers.yml`. Installed copies keep their outputs, editable scenarios and
+  QPUTwin's Python environment in a per-user folder.
 - Quantum communication emulation (`org.iquantum.qcomm`): a few-qubit density-matrix engine, optical channels
   and detectors, eavesdroppers, BB84 with decoy states, Cascade and privacy amplification, E91 with a CHSH test,
   teleportation, superdense coding, entanglement swapping, Wegman–Carter authentication, a QKD link entity on the

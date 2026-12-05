@@ -107,8 +107,9 @@ image() {
     if [ "$OS" = windows ]; then
         icon="$ROOT/packaging/icons/iquantum2.ico"
         main_opts="-Diquantum.dist=\$APPDIR -Diquantum.launcher=studio -Xmx128m"
-        printf '%s\n' 'main-class=org.iquantum.examples.Installed' 'win-console=true' \
-            'java-options=-Diquantum.dist=$APPDIR -Xmx128m' > "$props"
+        # the console launcher gets no shortcuts: from a shortcut it would only print its usage and close
+        printf '%s\n' 'main-class=org.iquantum.examples.Installed' 'win-console=true' 'win-shortcut=false' \
+            'win-menu=false' 'java-options=-Diquantum.dist=$APPDIR -Xmx128m' > "$props"
     else
         printf '%s\n' 'main-class=org.iquantum.examples.Installed' \
             'java-options=-Diquantum.dist=$APPDIR -Diquantum.launcher=studio -Xmx128m' > "$props"

@@ -61,6 +61,18 @@
 
 ## Quick start
 
+**Installers.** Every [release](https://github.com/Cloudslab/iQuantum/releases) has installers that bring their own Java runtime, iQuantum2 Studio, all 114 examples and QPUTwin, so nothing else needs to be installed (QPUTwin downloads its Python packages once, the first time a twin is used):
+
+| System | Download | Then |
+|---|---|---|
+| Windows 10 and 11 | `iQuantum-2.0.0-windows-x64.exe` | open **iQuantum2 Studio** from the Start menu; the command line is `iquantum2.exe` in `C:\Program Files\iQuantum2` |
+| Debian, Ubuntu | `iquantum_2.0.0_amd64.deb` | `sudo apt install ./iquantum_2.0.0_amd64.deb`, then `iquantum2-studio` or `iquantum2` |
+| Other Linux | `iQuantum-2.0.0-x86_64.AppImage` | `chmod +x` it and run it: without arguments it opens Studio, with arguments it is `iquantum2` |
+
+The installers are not code-signed yet. On Windows, SmartScreen asks you to confirm the first start.
+
+**From source:**
+
 ```bash
 git clone --recurse-submodules https://github.com/Cloudslab/iQuantum.git iQuantum2 && cd iQuantum2
 ./setup.sh          # Linux and macOS

@@ -211,7 +211,8 @@ jobs:
           $menu = Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'iQuantum2*.lnk'
           $desk = Get-ChildItem "$env:PUBLIC\Desktop" -Filter 'iQuantum2*.lnk' -ErrorAction SilentlyContinue
           Write-Host "start menu: $($menu.FullName)"; Write-Host "desktop: $($desk.FullName)"
-          if (-not $menu) { throw 'no Start menu shortcut' }
+          if (-not ($menu | Where-Object Name -eq 'iQuantum2 Studio.lnk')) { throw 'no Start menu shortcut for Studio' }
+          if ($menu.Count -ne 1 -or @($desk).Count -ne 1) { throw 'only Studio should have shortcuts' }
       - name: Test as a user
         run: |
           quick=--quick
