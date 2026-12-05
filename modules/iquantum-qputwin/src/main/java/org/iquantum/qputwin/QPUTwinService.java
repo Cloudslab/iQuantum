@@ -287,28 +287,47 @@ public final class QPUTwinService {
             Path logs = logDir();
             log.accept("Starting the bundled QPUTwin (" + twins.size() + " twin" + (twins.size() == 1 ? "" : "s")
                     + ") from " + home + " ...");
+            // a port found free can be taken by another program (or another QPUTwin starting at the same time)
+            // before QPUTwin binds it; such a process exits at once, and a second attempt uses other ports
+            EarlyExit last = null;
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    return launch(home, python, logs, twins, attempt == 1);
+                } catch (EarlyExit e) {
+                    last = e;
+                    log.accept("QPUTwin stopped while starting (" + e.getMessage() + "); trying other ports ...");
+                }
+            }
+            throw last;
+        }
+
+        private static Managed launch(Path home, Path python, Path logs, Set<String> twins, boolean preferDefault) {
             List<Process> procs = new ArrayList<>();
+            List<Path> files = new ArrayList<>();
             Map<String, String> orchestratorEnv = new LinkedHashMap<>();
             try {
                 for (String t : twins) {
                     int port = freePort();
                     Map<String, String> env = Map.of("QPUTWIN_VENDOR", t, "QPUTWIN_PORT", Integer.toString(port),
                             "QPUTWIN_HOST", "127.0.0.1", "QPUTWIN_ACCESS_LOG", "false");
-                    procs.add(spawn(home, python, "qputwin_worker", env, logs.resolve("worker-" + t + ".log")));
+                    Path file = logs.resolve("worker-" + t + ".log");
+                    procs.add(spawn(home, python, "qputwin_worker", env, file));
+                    files.add(file);
                     orchestratorEnv.put("QPUTWIN_BACKEND_URL_" + t.toUpperCase(Locale.ROOT),
                             "http://127.0.0.1:" + port);
                 }
-                int port = portOrFree(8000);
+                int port = preferDefault ? portOrFree(8000) : freePort();
                 orchestratorEnv.put("QPUTWIN_PORT", Integer.toString(port));
                 orchestratorEnv.put("QPUTWIN_HOST", "127.0.0.1");
                 orchestratorEnv.put("QPUTWIN_ACCESS_LOG", "false");
-                procs.add(spawn(home, python, "qputwin_orchestrator", orchestratorEnv,
-                        logs.resolve("orchestrator.log")));
+                Path file = logs.resolve("orchestrator.log");
+                procs.add(spawn(home, python, "qputwin_orchestrator", orchestratorEnv, file));
+                files.add(file);
                 String key = setting("qputwin.apiKey", "QPUTWIN_API_KEY");
                 QPUTwinClient client = new QPUTwinClient("http://127.0.0.1:" + port, key, "iquantum2",
                         Duration.ofMinutes(10));
                 Managed m = new Managed(twins, procs, client);
-                m.await(Duration.ofSeconds(180), logs);
+                m.await(Duration.ofSeconds(180), logs, files);
                 log.accept("QPUTwin is running at " + client.baseUrl() + " (logs: " + logs + ")");
                 return m;
             } catch (RuntimeException | IOException e) {
@@ -318,15 +337,17 @@ public final class QPUTwinService {
             }
         }
 
-        private void await(Duration limit, Path logs) {
+        private void await(Duration limit, Path logs, List<Path> files) {
             long end = System.nanoTime() + limit.toNanos();
             Set<String> online = Set.of();
             while (System.nanoTime() < end) {
-                for (Process p : processes) {
+                for (int i = 0; i < processes.size(); i++) {
+                    Process p = processes.get(i);
                     if (!p.isAlive()) {
                         stop();
-                        throw new QPUTwinException("a QPUTwin process exited with code " + p.exitValue()
-                                + "; see the logs in " + logs);
+                        throw new EarlyExit("a QPUTwin process exited with code " + p.exitValue() + " ("
+                                + files.get(i).getFileName() + ": " + tail(files.get(i)) + "); see the logs in "
+                                + logs);
                     }
                 }
                 if (client.isAvailable()) {
@@ -346,6 +367,28 @@ public final class QPUTwinService {
             stop();
             throw new QPUTwinException("QPUTwin did not come up within " + limit.toSeconds() + " s (online: "
                     + online + "); see the logs in " + logs);
+        }
+
+        /** @return the last non-empty line of a log, for error messages */
+        private static String tail(Path file) {
+            try {
+                List<String> lines = Files.readAllLines(file, java.nio.charset.StandardCharsets.ISO_8859_1);
+                for (int i = lines.size() - 1; i >= 0; i--) {
+                    if (!lines.get(i).isBlank()) {
+                        return lines.get(i).strip();
+                    }
+                }
+                return "empty log";
+            } catch (IOException e) {
+                return "no log";
+            }
+        }
+
+        /** A QPUTwin process that stopped before QPUTwin was up. */
+        private static final class EarlyExit extends QPUTwinException {
+            EarlyExit(String message) {
+                super(message);
+            }
         }
 
         boolean alive() {
