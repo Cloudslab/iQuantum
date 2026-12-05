@@ -89,7 +89,9 @@ class NewExamplesTest {
     @Test
     void qputwinExamplesSkipCleanlyWhenQPUTwinCannotStart() throws Exception {
         // QPUTwin normally starts by itself; with starting turned off and no QPUTwin at the address, the examples
-        // say why and stop instead of failing
+        // say why and stop instead of failing. A QPUTwin that an earlier test in this JVM started would be reused, so it
+        // is stopped first
+        org.iquantum.qputwin.QPUTwinService.stop();
         System.setProperty("qputwin.url", "http://127.0.0.1:1");
         System.setProperty("qputwin.autostart", "false");
         try {
