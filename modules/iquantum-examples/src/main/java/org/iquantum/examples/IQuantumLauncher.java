@@ -18,6 +18,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -432,7 +433,8 @@ public final class IQuantumLauncher {
                 status = "TIMEOUT";
             } else if (p.exitValue() != 0) {
                 status = "FAILED (exit " + p.exitValue() + ")";
-            } else if (FAILURE_IN_LOG.matcher(Files.readString(log)).find()) {
+            } else if (FAILURE_IN_LOG.matcher(new String(Files.readAllBytes(log),     // any charset: the
+                    StandardCharsets.ISO_8859_1)).find()) {                          // pattern is ASCII
                 // several CloudSim examples catch their own exceptions and still exit with status 0
                 status = "FAILED (error in log)";
             } else {
