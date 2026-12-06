@@ -27,6 +27,8 @@
 
 **iQuantum 2.0** is the second major release of **iQuantum**, the open-source **discrete-event toolkit** for quantum computing environments introduced in [*Software: Practice and Experience* (2024)](https://doi.org/10.1002/spe.3331). It moves iQuantum to CloudSim 7, supports all of CloudSim 7, and simulates classical clouds, quantum processors offered as cloud services, quantum repeater networks, quantum communication and fault-tolerant execution, all on **one clock**. Everything iQuantum 1.0 offers keeps working.
 
+With it you can study how quantum and classical resources work together: where QTasks are placed, how long they wait and run, how entanglement and keys flow across a network, and what happens when QPUs fail.
+
 | Layer | What iQuantum 2.0 models |
 |---|---|
 | Classical cloud | The complete CloudSim 7.0.1 engine: VMs, containers, network topologies, power-aware hosts |
@@ -35,8 +37,13 @@
 | Quantum communication | BB84 with decoy states, E91, teleportation, superdense coding and authentication, on an exact density-matrix engine |
 | Fault tolerance | Repetition, Steane, Shor and surface codes with decoders; QPU failures, retries and checkpoints |
 
-> [!NOTE]
-> iQuantum 2.0 runs its QTasks on **[QPUTwin](https://github.com/Cloudslab/QPUTwin)**, described in **[arXiv:2612.00700](https://arxiv.org/abs/2612.00700)**. All publications behind iQuantum are listed under [Publications](#publications).
+### QPUTwin integration
+
+iQuantum 2.0 runs QTasks on **[QPUTwin](https://github.com/Cloudslab/QPUTwin)** ([arXiv:2612.00700](https://arxiv.org/abs/2612.00700)), calibration-faithful digital twins of seven commercial trapped-ion and superconducting QPUs. Each twin becomes a QNode: a QTask's OpenQASM circuit runs on the twin, which returns counts, fidelity and the hardware time that iQuantum places on its clock. QPUTwin comes as a submodule, is installed by the setup script and starts on demand.
+
+### Quantum network communication
+
+Repeater networks share the same clock: links over fibre create heralded entanglement, which is swapped, purified and routed while it decays in quantum memories. On top of them, QKD links run BB84 with decoy states and E91 with a CHSH test, distil keys for encrypted classical transfers, and are audited against what the eavesdropper actually learned. Teleportation and superdense coding are also included.
 
 ## Documentation
 
