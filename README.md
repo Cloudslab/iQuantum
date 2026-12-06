@@ -25,7 +25,7 @@
 
 ---
 
-**iQuantum 2.0** is the second major release of **iQuantum**, the open-source **discrete-event toolkit** for quantum computing environments introduced in [*Software: Practice and Experience* (2024)](https://doi.org/10.1002/spe.3331). It moves iQuantum to CloudSim 7, supports all of CloudSim 7, and simulates classical clouds, quantum processors offered as cloud services, quantum repeater networks, quantum communication and fault-tolerant execution, all on **one clock**. Everything iQuantum 1.0 offers keeps working.
+**iQuantum 2.0** is the second major release of **iQuantum**, the open-source **discrete-event toolkit** for quantum computing environments introduced in [*Software: Practice and Experience* (2024)](https://doi.org/10.1002/spe.3331). It moves iQuantum to CloudSim 7, supports all of CloudSim 7, and simulates classical clouds, quantum processors offered as cloud services, quantum repeater networks, quantum communication and fault-tolerant execution, all on **one clock**. Everything iQuantum 1.0 offers keeps working, and iQuantum 1.0 itself stays on the [`iquantum-1.0.0`](https://github.com/Cloudslab/iQuantum/tree/iquantum-1.0.0) branch.
 
 With it you can study how quantum and classical resources work together: where QTasks are placed, how long they wait and run, how entanglement and keys flow across a network, and what happens when QPUs fail.
 
@@ -194,6 +194,10 @@ Publications related to iQuantum:
 3. Hoa T. Nguyen, Muhammad Usman and Rajkumar Buyya. **iQuantum: A Case for Modeling and Simulation of Quantum Computing Environments.** *Proceedings of the 2023 IEEE International Conference on Quantum Software (QSW)*, pages 21–30, Chicago, USA, 2023. [doi:10.1109/QSW59989.2023.00013](https://doi.org/10.1109/QSW59989.2023.00013)
 4. Remo Andreoli, Jie Zhao, Tommaso Cucinotta and Rajkumar Buyya. **CloudSim 7G: An Integrated Toolkit for Modeling and Simulation of Future Generation Cloud Computing Environments.** *Software: Practice and Experience*, 55(6):1041–1058, 2025. [doi:10.1002/spe.3413](https://doi.org/10.1002/spe.3413)
 5. Rodrigo N. Calheiros, Rajiv Ranjan, Anton Beloglazov, César A. F. De Rose and Rajkumar Buyya. **CloudSim: A Toolkit for Modeling and Simulation of Cloud Computing Environments and Evaluation of Resource Provisioning Algorithms.** *Software: Practice and Experience*, 41(1):23–50, 2011. [doi:10.1002/spe.995](https://doi.org/10.1002/spe.995)
+
+## Maintainer
+
+iQuantum 2.0 is maintained by **Koustav Kumar Mondal** ([koustav@koustavmondal.com](mailto:koustav@koustavmondal.com)).
 
 ## License
 

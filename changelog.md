@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2.0.0] - 2026-12-01 (iQuantum2)
+## [2.0.0] - 2026-12-06 (iQuantum2)
 ### Added
 - Installers that include a Java runtime, iQuantum2 Studio, every example and QPUTwin: a Windows installer
   (`.exe`), macOS disk images for Apple Silicon and Intel Macs (`.dmg`), a Debian/Ubuntu package (`.deb`) and an

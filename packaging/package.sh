@@ -22,7 +22,7 @@ TYPE=${1:-}
 VENDOR="qCLOUDS Lab, The University of Melbourne"
 DESCRIPTION="Co-simulation of quantum clouds, quantum communication networks and fault-tolerant quantum computing"
 COPYRIGHT="Copyright 2023-2026 qCLOUDS Lab, The University of Melbourne"
-MAINTAINER="qCLOUDS Lab <koustav@koustavmondal.com>"
+MAINTAINER="Koustav Kumar Mondal <koustav@koustavmondal.com>"
 UPGRADE_UUID=6c0a8a1e-6f0b-4c79-9f43-2b6e1d0a9b52
 MODULES=java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,\
 java.scripting,java.sql,java.xml,jdk.charsets,jdk.crypto.ec,jdk.jcmd,jdk.unsupported,jdk.zipfs
