@@ -23,11 +23,11 @@
 
 ---
 
-**iQuantum 2.0** is the second major release of **iQuantum**, the open-source **discrete-event toolkit** for quantum computing environments introduced in [*Software: Practice and Experience* (2024)](https://doi.org/10.1002/spe.3331). It moves iQuantum to CloudSim 7, supports all of CloudSim 7, and simulates classical clouds, quantum processors offered as cloud services, quantum repeater networks, quantum communication and fault-tolerant execution, all on **one clock**. Everything iQuantum 1.0 offers keeps working, and iQuantum 1.0 itself stays on the [`iquantum-1.0.0`](https://github.com/Cloudslab/iQuantum/tree/iquantum-1.0.0) branch.
+**iQuantum2** is the second major release of **iQuantum**, the open-source **discrete-event toolkit** for quantum computing environments introduced in [*Software: Practice and Experience* (2024)](https://doi.org/10.1002/spe.3331). It moves iQuantum to CloudSim 7, supports all of CloudSim 7, and simulates classical clouds, quantum processors offered as cloud services, quantum repeater networks, quantum communication and fault-tolerant execution, all on **one clock**. Everything iQuantum 1.0 offers keeps working, and iQuantum 1.0 itself stays on the [`iquantum-1.0.0`](https://github.com/Cloudslab/iQuantum/tree/iquantum-1.0.0) branch.
 
 With it you can study how quantum and classical resources work together: where QTasks are placed, how long they wait and run, how entanglement and keys flow across a network, and what happens when QPUs fail.
 
-| Layer | What iQuantum 2.0 models |
+| Layer | What iQuantum2 models |
 |---|---|
 | Classical cloud | The complete CloudSim 7.0.1 engine: VMs, containers, network topologies, power-aware hosts |
 | Quantum cloud | Quantum datacenters, QNodes, QTasks, brokers and gateways; QTasks run on digital twins of seven commercial QPUs |
@@ -37,7 +37,7 @@ With it you can study how quantum and classical resources work together: where Q
 
 ### QPUTwin integration
 
-iQuantum 2.0 runs QTasks on **[QPUTwin](https://github.com/Cloudslab/QPUTwin)** ([arXiv:2612.00700](https://arxiv.org/abs/2612.00700)), calibration-faithful digital twins of seven commercial trapped-ion and superconducting QPUs. Each twin becomes a QNode: a QTask's OpenQASM circuit runs on the twin, which returns counts, fidelity and the hardware time that iQuantum places on its clock. QPUTwin comes as a submodule, is installed by the setup script and starts on demand.
+iQuantum2 runs QTasks on **[QPUTwin](https://github.com/Cloudslab/QPUTwin)** ([arXiv:2612.00700](https://arxiv.org/abs/2612.00700)), calibration-faithful digital twins of seven commercial trapped-ion and superconducting QPUs. Each twin becomes a QNode: a QTask's OpenQASM circuit runs on the twin, which returns counts, fidelity and the hardware time that iQuantum places on its clock. QPUTwin comes as a submodule, is installed by the setup script and starts on demand.
 
 ### Quantum network communication
 
@@ -46,7 +46,7 @@ Repeater networks share the same clock: links over fibre create heralded entangl
 ## Documentation
 
 > [!TIP]
-> **Full documentation: [iQuantum 2.0 documentation](https://koustavmondal.com/iquantum2-docs/)**: installation, guides for every feature and the Studio application, the physics and the research results.
+> **Full documentation: [iQuantum2 documentation](https://koustavmondal.com/iquantum2-docs/)**: installation, guides for every feature and the Studio application, the physics and the research results.
 
 | Start here | |
 |---|---|
@@ -62,7 +62,7 @@ Repeater networks share the same clock: links over fibre create heralded entangl
 * **QKD-secured workflows.** QKD links distil key on the simulation clock and hand it to encrypted transfers, so key rate and attacks become system metrics.
 * **Scenarios to reports.** Describe an environment in YAML, run it from the command line or **iQuantum2 Studio**, and get a vector PDF report with every result.
 
-![iQuantum 2.0 architecture](https://koustavmondal.com/iquantum2-docs/assets/diagrams/readme/architecture.png)
+![iQuantum2 architecture](https://koustavmondal.com/iquantum2-docs/assets/diagrams/readme/architecture.png)
 
 ## Quick start
 
@@ -143,7 +143,7 @@ A desktop application to build, run and read scenarios: `bin/iquantum2 gui`, or 
 
 ## QPUTwin digital twins
 
-[QPUTwin](https://github.com/Cloudslab/QPUTwin) comes with iQuantum 2.0 as the `qputwin/` submodule and **starts by itself** whenever a scenario, an example or Studio needs a twin.
+[QPUTwin](https://github.com/Cloudslab/QPUTwin) comes with iQuantum2 as the `qputwin/` submodule and **starts by itself** whenever a scenario, an example or Studio needs a twin.
 
 | Twin | Device | Technology | Qubits |
 |---|---|---|---|
@@ -195,7 +195,7 @@ Publications related to iQuantum:
 
 ## Maintainer
 
-iQuantum 2.0 is maintained by **Koustav Kumar Mondal** ([koustav@koustavmondal.com](mailto:koustav@koustavmondal.com)).
+iQuantum2 is maintained by **Koustav Kumar Mondal** ([koustav@koustavmondal.com](mailto:koustav@koustavmondal.com)).
 
 ## License
 
