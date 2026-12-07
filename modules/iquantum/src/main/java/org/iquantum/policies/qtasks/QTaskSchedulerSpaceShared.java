@@ -8,7 +8,7 @@
 
 package org.iquantum.policies.qtasks;
 import org.iquantum.tasks.ResQTask;
-import org.iquantum.core.iQuantum;
+import org.cloudbus.cloudsim.core.CloudSim;
 import org.iquantum.backends.quantum.QNode;
 import org.iquantum.policies.qubitMapping.QubitMappingBackTracking;
 import org.iquantum.tasks.QTask;
@@ -88,8 +88,8 @@ public class QTaskSchedulerSpaceShared extends QTaskScheduler {
 		for (ResQTask rql : getQTaskExecList()) {
 			double estimatedFinishTime = currentTime + (rql.getRemainingQTaskLength() / getCurrentClops());
 			estimatedFinishTime = roundDouble(estimatedFinishTime,2); // round up to 2 decimal places
-			if (estimatedFinishTime - currentTime < iQuantum.getMinTimeBetweenEvents()) {
-				estimatedFinishTime = currentTime + iQuantum.getMinTimeBetweenEvents();
+			if (estimatedFinishTime - currentTime < CloudSim.getMinTimeBetweenEvents()) {
+				estimatedFinishTime = currentTime + CloudSim.getMinTimeBetweenEvents();
 			}
 			if (estimatedFinishTime < nextEvent) {
 				nextEvent = estimatedFinishTime;

@@ -7,17 +7,20 @@
 
 package org.iquantum.examples.quantum;
 
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.iquantum.core.QuantumSim;
+import org.iquantum.utils.DatasetPaths;
+
 import org.iquantum.backends.quantum.IBMQNode;
 import org.iquantum.backends.quantum.QNode;
 import org.iquantum.brokers.QBroker;
 import org.iquantum.brokers.QCloudBroker;
-import org.iquantum.core.iQuantum;
 import org.iquantum.datacenters.QCloudDatacenter;
 import org.iquantum.datacenters.QDatacenter;
 import org.iquantum.datacenters.QDatacenterCharacteristics;
 import org.iquantum.policies.qtasks.QTaskSchedulerSpaceShared;
 import org.iquantum.tasks.QTask;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 import org.iquantum.utils.QTaskExporter;
 import org.iquantum.utils.QTaskImporter;
 
@@ -39,7 +42,7 @@ public class iQuantumExample7 {
         int num_user = 1;
         Calendar calendar = Calendar.getInstance();
         boolean trace_flag = true;  // trace events
-        iQuantum.init(num_user, calendar, trace_flag);
+        QuantumSim.init(num_user, calendar, trace_flag);
 
         // Step 2: Create a QDatacenter and two quantum nodes (IBM Hanoi and IBM Geneva)
         QCloudDatacenter qDatacenter = createQDatacenter("QDatacenter_0");
@@ -54,23 +57,22 @@ public class iQuantumExample7 {
         qBroker.submitQTaskList(QTaskList);
 
         // Step 6: Start the simulation
-        iQuantum.startSimulation();
+        CloudSim.startSimulation();
 
         // Step 7: Stop the simulation
-        iQuantum.stopSimulation();
+        CloudSim.stopSimulation();
 
         // Step 8: Print the results when simulation is over
         List<QTask> newList = qBroker.getQTaskReceivedList();
         QTaskExporter.printQTaskList(newList);
         QTaskExporter.extractQTaskListToCSV(newList, exampleName);
 
-        Log.printLine(exampleName + " finished!");
+        Log.println(exampleName + " finished!");
     }
 
     private static List<QTask> createQTaskList(QCloudBroker qBroker) {
         List<QTask> QTaskList = new ArrayList<>();
-        String folderPath = "dataset/iquantum/MQT-Set04-7-127-AllOpt-IBMMapped-Extra.csv";
-        Path datasetPath = Paths.get(System.getProperty("user.dir"), folderPath);
+        Path datasetPath = DatasetPaths.resolve("MQT-Set04-7-127-AllOpt-IBMMapped-Extra.csv");
         QTaskImporter QTaskImporter = new QTaskImporter();
         try {
             List<QTask> QTasks = QTaskImporter.importQTasksFromCsv(datasetPath.toString());

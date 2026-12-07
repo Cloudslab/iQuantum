@@ -1,14 +1,29 @@
 package org.iquantum.datacenters;
 
-import org.iquantum.backends.classical.Storage;
-import org.iquantum.policies.vm.VmAllocationPolicy;
+import org.cloudbus.cloudsim.Datacenter;
+import org.cloudbus.cloudsim.DatacenterCharacteristics;
+import org.cloudbus.cloudsim.Storage;
+import org.cloudbus.cloudsim.VmAllocationPolicy;
 
 import java.util.List;
 
-public class CEdgeDatacenter extends CDatacenter {
+/**
+ * A classical datacenter located in the edge. It marks the datacenters a
+ * {@link org.iquantum.brokers.CEdgeBroker} is allowed to use in hybrid (classical + quantum)
+ * simulations.
+ *
+ * @since iQuantum Toolkit 1.0
+ */
+public class CEdgeDatacenter extends Datacenter {
+
+    /**
+     * Creates a classical edge datacenter.
+     *
+     * @see Datacenter#Datacenter(String, DatacenterCharacteristics, VmAllocationPolicy, List, double)
+     */
     public CEdgeDatacenter(
             String name,
-            CDatacenterCharacteristics characteristics,
+            DatacenterCharacteristics characteristics,
             VmAllocationPolicy vmAllocationPolicy,
             List<Storage> storageList,
             double schedulingInterval) throws Exception {

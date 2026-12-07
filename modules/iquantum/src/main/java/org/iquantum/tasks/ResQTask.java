@@ -8,7 +8,7 @@
 
 package org.iquantum.tasks;
 
-import org.iquantum.core.iQuantum;
+import org.cloudbus.cloudsim.core.CloudSim;
 
 /**
  * iQuantum ResQTask represents a QTask submitted to CloudResource for processing. This class
@@ -194,7 +194,7 @@ public class ResQTask {
 	 */
 	private void init() {
 
-		arrivalTime = iQuantum.clock();
+		arrivalTime = CloudSim.clock();
 		QTask.setSubmissionTime(arrivalTime);
 
 		// default values
@@ -270,7 +270,7 @@ public class ResQTask {
 
 		boolean success = true;
 		try {
-			double clock = iQuantum.clock();   // gets the current clock
+			double clock = CloudSim.clock();   // gets the current clock
 
 			// sets QTask's current status
 			QTask.setQTaskStatus(status);
@@ -358,7 +358,7 @@ public class ResQTask {
 	 */
 	public void finalizeQTask() {
 		// Sets the wall clock time and actual QPU time
-		double wallClockTime = iQuantum.clock() - arrivalTime;
+		double wallClockTime = CloudSim.clock() - arrivalTime;
 		QTask.setExecParam(wallClockTime, totalCompletionTime);
 
 		long finished = 0;

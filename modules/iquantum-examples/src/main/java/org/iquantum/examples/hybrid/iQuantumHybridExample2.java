@@ -3,22 +3,27 @@
  * This example demonstrates the use of iQuantum in a hybrid cloud-edge environment.
  * It creates a CEDatacenter, a CCDatacenter, a QEDatacenter, and a QDatacenter, and then creates all respective brokers
  * and gateways for the cloud and edge environments.
- * It also creates a CTask and a QTask to be submitted to the CCloudBroker and QCloudBroker respectively.
+ * It also creates a Cloudlet and a QTask to be submitted to the CCloudBroker and QCloudBroker respectively.
  * Finally, it starts the simulation and prints the results.
  */
 
 package org.iquantum.examples.hybrid;
 
+import org.cloudbus.cloudsim.Datacenter;
+import org.cloudbus.cloudsim.DatacenterBroker;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.iquantum.core.QuantumSim;
+import org.iquantum.utils.DatasetPaths;
+
 import org.iquantum.backends.quantum.IBMQNode;
 import org.iquantum.backends.quantum.QNode;
 import org.iquantum.brokers.*;
-import org.iquantum.core.iQuantum;
 import org.iquantum.datacenters.*;
 import org.iquantum.gateways.CloudGateway;
 import org.iquantum.gateways.EdgeGateway;
 import org.iquantum.policies.qtasks.QTaskSchedulerSpaceShared;
 import org.iquantum.tasks.QTask;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 import org.iquantum.utils.QTaskExporter;
 import org.iquantum.utils.QTaskImporter;
 
@@ -40,14 +45,14 @@ public class iQuantumHybridExample2 {
         int num_user = 1;
         Calendar calendar = Calendar.getInstance();
         boolean trace_flag = true;  // trace events
-        iQuantum.init(num_user, calendar, trace_flag);
+        QuantumSim.init(num_user, calendar, trace_flag);
 
         // Step 2: Create QDatacenter
 
         QCloudDatacenter QCDatacenter = createQCDatacenter("QCloudDatacenter");
         QEdgeDatacenter QEDatacenter = createQEDatacenter("QEdgeDatacenter");
 
-        // Step 3: Create a CBroker and a QBroker
+        // Step 3: Create a DatacenterBroker and a QBroker
         CCloudBroker ccBroker = createBroker();
         CEdgeBroker ceBroker = createEBroker();
 
@@ -64,34 +69,34 @@ public class iQuantumHybridExample2 {
         edgeGateway.submitQTasks(qTaskList);
 
         // Step 8: Start the simulation
-        iQuantum.startSimulation();
+        CloudSim.startSimulation();
 
         // Step 9: Stop the simulation
-        iQuantum.stopSimulation();
+        CloudSim.stopSimulation();
 
         // Step 10: Print the results when simulation is over
-        Log.printLine("SIMULATION RESULTS");
-        Log.printLine("==========================================================");
+        Log.println("SIMULATION RESULTS");
+        Log.println("==========================================================");
         List<QTask> qcTaskResults = qcBroker.getQTaskReceivedList();
-        Log.printLine();
-        Log.printLine("CLOUD Layer ================================");
+        Log.println();
+        Log.println("CLOUD Layer ================================");
         if(qcTaskResults.size() == 0) {
-            Log.printLine("No QTask received");
+            Log.println("No QTask received");
         } else {
             QTaskExporter.printQTaskList(qcTaskResults);
             QTaskExporter.extractQTaskListToCSV(qcTaskResults, exampleName+"-cloud");
         }
 
-        Log.printLine();
+        Log.println();
         List<QTask> qeTaskResults = qeBroker.getQTaskReceivedList();
-        Log.printLine("EDGE Layer ================================");
+        Log.println("EDGE Layer ================================");
         if(qeTaskResults.size() == 0) {
-            Log.printLine("No QTask received");
+            Log.println("No QTask received");
         } else {
             QTaskExporter.printQTaskList(qeTaskResults);
             QTaskExporter.extractQTaskListToCSV(qeTaskResults, exampleName+"-edge");
         }
-        Log.printLine(exampleName +" finished!");
+        Log.println(exampleName +" finished!");
     }
 
     /**
@@ -127,8 +132,7 @@ public class iQuantumHybridExample2 {
 
     private static List<QTask> createQTaskList(QBroker qBroker) {
         List<QTask> QTaskList = new ArrayList<>();
-        String folderPath = "dataset/iquantum/MQT-Set01-298-10-27-IBMQ27-Opt3-Extra.csv";
-        Path datasetPath = Paths.get(System.getProperty("user.dir"), folderPath);
+        Path datasetPath = DatasetPaths.resolve("MQT-Set01-298-10-27-IBMQ27-Opt3-Extra.csv");
         QTaskImporter QTaskImporter = new QTaskImporter();
         try {
             List<QTask> QTasks = QTaskImporter.importQTasksFromCsv(datasetPath.toString());

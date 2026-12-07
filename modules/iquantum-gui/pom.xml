@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.iquantum</groupId>
+        <artifactId>iquantum2</artifactId>
+        <version>2.0.0</version>
+        <relativePath>../../</relativePath>
+    </parent>
+
+    <artifactId>iquantum-gui</artifactId>
+    <name>iquantum-gui</name>
+    <description>iQuantum2 Studio: the desktop application of iQuantum2 (scenario builder, runs, report viewer,
+        examples, QPUTwin, experiment lab)</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.iquantum</groupId>
+            <artifactId>iquantum-report</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- look and feel and SVG icons (Apache-2.0; JSVG is MIT) -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.8</version>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf-extras</artifactId>
+            <version>3.8</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.22.0</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <java.awt.headless>true</java.awt.headless>
+                        <iquantum.dataset.dir>${project.basedir}/../../dataset/iquantum</iquantum.dataset.dir>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

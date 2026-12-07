@@ -4,18 +4,21 @@
  */
 
 package org.iquantum.examples.experimental;
+
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.iquantum.core.QuantumSim;
+import org.iquantum.utils.DatasetPaths;
 import org.iquantum.brokers.QCloudBroker;
 import py4j.GatewayServer;
 
 import org.iquantum.backends.quantum.IBMQNode;
 import org.iquantum.backends.quantum.QNode;
 import org.iquantum.brokers.QBroker;
-import org.iquantum.core.iQuantum;
 import org.iquantum.datacenters.QDatacenter;
 import org.iquantum.datacenters.QDatacenterCharacteristics;
 import org.iquantum.policies.qtasks.QTaskSchedulerSpaceShared;
 import org.iquantum.tasks.QTask;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 import org.iquantum.utils.QTaskExporter;
 import org.iquantum.utils.QTaskImporter;
 
@@ -38,7 +41,7 @@ public class iQuantumExampleP4J {
         int num_user = 1;
         Calendar calendar = Calendar.getInstance();
         boolean trace_flag = true;  // trace events
-        iQuantum.init(num_user, calendar, trace_flag);
+        QuantumSim.init(num_user, calendar, trace_flag);
 
         // Step 2: Create a QDatacenter and two quantum nodes (IBM Hanoi and IBM Geneva)
         QDatacenter qDatacenter = createQDatacenter("QDatacenter_0");
@@ -54,17 +57,17 @@ public class iQuantumExampleP4J {
 
 
 //        // Step 6: Start the simulation
-        iQuantum.startSimulation();
+        CloudSim.startSimulation();
 //
 //        // Step 7: Stop the simulation
-        iQuantum.stopSimulation();
+        CloudSim.stopSimulation();
 //
 //        // Step 8: Print the results when simulation is over
         List<QTask> newList = qBroker.getQTaskReceivedList();
         printQTaskList(newList);
         QTaskExporter.extractQTaskListToCSV(newList, exampleName);
 
-        Log.printLine("iQuantum Example finished!");
+        Log.println("iQuantum Example finished!");
     }
     public static void main(String[] args) throws IOException {
         GatewayServer gatewayServer = new GatewayServer(new iQuantumExampleP4J());
@@ -73,8 +76,7 @@ public class iQuantumExampleP4J {
 
     private static List<QTask> createQTaskList(QDatacenter qDatacenter, QBroker qBroker) {
         List<QTask> QTaskList = new ArrayList<>();
-        String folderPath = "dataset/iquantum/MQT-Set1-298-10-27-IBMQ27-Opt3-Extra.csv";
-        Path datasetPath = Paths.get(System.getProperty("user.dir"), folderPath);
+        Path datasetPath = DatasetPaths.resolve("MQT-Set01-298-10-27-IBMQ27-Opt3-Extra.csv");
         QTaskImporter QTaskImporter = new QTaskImporter();
         try {
             List<QTask> QTasks = QTaskImporter.importQTasksFromCsv(datasetPath.toString());
@@ -138,9 +140,9 @@ public class iQuantumExampleP4J {
         QTask QTask;
 
         String indent = "   ";
-        Log.printLine();
-        Log.printLine("========== OUTPUT ==========");
-        Log.printLine("QTask ID" + indent + "Status" + indent
+        Log.println();
+        Log.println("========== OUTPUT ==========");
+        Log.println("QTask ID" + indent + "Status" + indent
                 + "QDCenter" + indent + "QNode ID" + indent + "Execution Time" + indent
                 + "Start Time" + indent + "Finish Time");
 
@@ -150,14 +152,14 @@ public class iQuantumExampleP4J {
             Log.print(indent + QTask.getQTaskId() + indent + indent);
             if (QTask.getQTaskStatus() == QTask.SUCCESS) {
                 Log.print("SUCCESS");
-                Log.printLine(indent + indent + QTask.getResourceId()
+                Log.println(indent + indent + QTask.getResourceId()
                         + indent + indent + indent + QTask.getQNodeId()
                         + indent + indent + indent + dft.format(QTask.getActualQPUTime())
                         + indent + indent + indent + indent + dft.format(QTask.getExecStartTime())
                         + indent + indent + indent + dft.format(QTask.getFinishTime()));
             }
             else {
-                Log.printLine(QTask.getQTaskStatusString());
+                Log.println(QTask.getQTaskStatusString());
             }
         }
     }

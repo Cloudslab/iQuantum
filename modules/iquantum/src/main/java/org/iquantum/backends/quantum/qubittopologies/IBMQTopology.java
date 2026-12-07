@@ -1,9 +1,11 @@
 package org.iquantum.backends.quantum.qubittopologies;
 
+import org.iquantum.utils.DatasetPaths;
+
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-import org.iquantum.utils.Log;
+import org.cloudbus.cloudsim.Log;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -30,8 +32,7 @@ public class IBMQTopology {
      * @return File path of the latest CSV file or null if no file is found
      */
     private static String getFilePath(String node) {
-        String folderPath = "dataset/iquantum/IBMQTopologies/";
-        Path fullPath = Paths.get(System.getProperty("user.dir"), folderPath);
+        Path fullPath = DatasetPaths.resolve("IBMQTopologies");
 
         File folder = new File(fullPath.toString());
         File[] files = folder.listFiles(pathname -> pathname.getName().startsWith(node) && pathname.getName().endsWith(".csv"));
@@ -43,7 +44,7 @@ public class IBMQTopology {
                 }
             }
             String filePath = latestFile.getPath();
-            Log.printLine("Loaded latest Datasheet CSV Datasheet for " + node + " at " + filePath);
+            Log.println("Loaded latest Datasheet CSV Datasheet for " + node + " at " + filePath);
             return filePath;
         } else {
             System.out.println("No CSV files found for " + node);

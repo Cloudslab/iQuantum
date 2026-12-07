@@ -10,11 +10,14 @@ package org.iquantum.datacenters;
 import org.iquantum.lists.QNodeList;
 import org.iquantum.tasks.QTask;
 import org.iquantum.backends.quantum.QNode;
-import org.iquantum.utils.Log;
-import org.iquantum.core.iQuantum;
-import org.iquantum.core.SimEntity;
-import org.iquantum.core.SimEvent;
-import org.iquantum.core.iQuantumTags;
+import org.cloudbus.cloudsim.Log;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.cloudbus.cloudsim.core.SimEntity;
+import org.cloudbus.cloudsim.core.CloudSimTags;
+import org.cloudbus.cloudsim.core.SimEvent;
+import org.cloudbus.cloudsim.core.CloudActionTags;
+import org.iquantum.core.QuantumSim;
+import org.iquantum.core.QuantumTags;
 import org.iquantum.policies.qtasks.QTaskScheduler;
 
 import java.util.List;
@@ -73,16 +76,16 @@ public class QDatacenter extends SimEntity {
 
     @Override
     public void startEntity() {
-        Log.printConcatLine(getName(), " is starting...");
+        Log.printlnConcat(getName(), " is starting...");
         // This resource should register to regional CIS
         // If it is not specified, then it will be registered to the default CIS entity
-        int cisId = iQuantum.getEntityId(regionalCISName);
+        int cisId = CloudSim.getEntityId(regionalCISName);
         if (cisId == -1) {
-            cisId = iQuantum.getCloudInfoServiceEntityId();
+            cisId = QuantumSim.getQuantumInformationServiceEntityId();
         }
 
         // Send the registration request to the CIS to register the QDatacenter
-        sendNow(cisId, iQuantumTags.QREGISTER_RESOURCE, getId());
+        sendNow(cisId, QuantumTags.QREGISTER_RESOURCE, getId());
         registerOtherEntity();
     }
 
@@ -94,48 +97,56 @@ public class QDatacenter extends SimEntity {
         int srcId = -1;
 
         switch (ev.getTag()) {
-            case iQuantumTags.QRESOURCE_CHARACTERISTICS:
+            case QuantumTags.QRESOURCE_CHARACTERISTICS:
                 srcId = ((Integer) ev.getData()).intValue();
                 sendNow(srcId, ev.getTag(), getCharacteristics());
                 break;
 
-            case iQuantumTags.QTASK_SUBMIT_READY:
+            case QuantumTags.QTASK_SUBMIT_READY:
                 int[] data = new int[2];
                 data[0] = getId();
                 srcId = ((Integer) ev.getData()).intValue();
-                send(srcId, iQuantum.getMinTimeBetweenEvents(), ev.getTag(), data);
+                send(srcId, CloudSim.getMinTimeBetweenEvents(), ev.getTag(), data);
                 break;
 
-            case iQuantumTags.QTASK_SUBMIT:
+            case QuantumTags.QTASK_SUBMIT:
                 processQTaskSubmit(ev,false);
                 break;
 
-            case iQuantumTags.UPDATE_QTASK_PROCESSING:
+            case QuantumTags.UPDATE_QTASK_PROCESSING:
                 updateQTaskProcessing();
                 checkQTaskCompletion();
                 break;
 
-            case iQuantumTags.QTASK_FAILED_QUBIT:
+            case QuantumTags.QTASK_FAILED_QUBIT:
                 try {
-                    processQTask(ev, iQuantumTags.QTASK_FAILED_QUBIT);
+                    processQTask(ev, QuantumTags.QTASK_FAILED_QUBIT);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
                 break;
 
-            case iQuantumTags.QTASK_FAILED_GATES:
+            case QuantumTags.QTASK_FAILED_GATES:
                 try {
-                    processQTask(ev, iQuantumTags.QTASK_FAILED_GATES);
+                    processQTask(ev, QuantumTags.QTASK_FAILED_GATES);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
                 break;
-            case iQuantumTags.QTASK_FAILED_QUBIT_MAP:
+            case QuantumTags.QTASK_FAILED_QUBIT_MAP:
                 try {
-                    processQTask(ev, iQuantumTags.QTASK_FAILED_QUBIT_MAP);
+                    processQTask(ev, QuantumTags.QTASK_FAILED_QUBIT_MAP);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
+                break;
+
+            case QuantumTags.QNODE_FAILURE:
+                processQNodeFailure(((Integer) ev.getData()).intValue());
+                break;
+
+            case QuantumTags.QNODE_REPAIR:
+                processQNodeRepair(((Integer) ev.getData()).intValue());
                 break;
 
             // other unknown tags are processed by this method
@@ -146,22 +157,57 @@ public class QDatacenter extends SimEntity {
 
     }
 
-    private void processQTask(SimEvent ev, int type) throws Exception {
+    /**
+     * Takes a QNode down: the work done so far is accounted, then every QTask it was running or queuing is
+     * returned to its broker with the status {@link QTask#FAILED_RESOURCE_UNAVAILABLE}.
+     *
+     * @param qNodeId the id of the failing QNode
+     */
+    protected void processQNodeFailure(int qNodeId) {
+        QNode qNode = QNodeList.getById(getCharacteristics().getQNodeList(), qNodeId);
+        if (qNode == null || !qNode.isOperational()) {
+            return;
+        }
+        setLastProcessTime(Double.NEGATIVE_INFINITY);   // force the progress update below
+        updateQTaskProcessing();
+        checkQTaskCompletion();                          // tasks that finished just before the failure count
+        qNode.setOperational(false);
+        Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": QNode #", qNodeId, " failed");
+        for (QTask qTask : qNode.getQTaskScheduler().failAllQTasks()) {
+            sendNow(qTask.getBrokerId(), QuantumTags.QTASK_RETURN, qTask);
+        }
+    }
+
+    /**
+     * Brings a failed QNode back into service.
+     *
+     * @param qNodeId the id of the repaired QNode
+     */
+    protected void processQNodeRepair(int qNodeId) {
+        QNode qNode = QNodeList.getById(getCharacteristics().getQNodeList(), qNodeId);
+        if (qNode == null || qNode.isOperational()) {
+            return;
+        }
+        qNode.setOperational(true);
+        Log.printlnConcat(CloudSim.clock(), ": ", getName(), ": QNode #", qNodeId, " repaired");
+    }
+
+    private void processQTask(SimEvent ev, CloudSimTags type) throws Exception {
         QTask QTask = (QTask) ev.getData();
         switch (type) {
-            case iQuantumTags.QTASK_FAILED_QUBIT:
+            case QuantumTags.QTASK_FAILED_QUBIT:
                 QTask.setQTaskStatus(QTask.FAILED_QUBITS_INSUFFICIENT);
-                sendNow(QTask.getBrokerId(), iQuantumTags.QTASK_RETURN, QTask);
+                sendNow(QTask.getBrokerId(), QuantumTags.QTASK_RETURN, QTask);
                 break;
 
-            case iQuantumTags.QTASK_FAILED_GATES:
+            case QuantumTags.QTASK_FAILED_GATES:
                 QTask.setQTaskStatus(QTask.FAILED_GATES_INSUFFICIENT);
-                sendNow(QTask.getBrokerId(), iQuantumTags.QTASK_RETURN, QTask);
+                sendNow(QTask.getBrokerId(), QuantumTags.QTASK_RETURN, QTask);
                 break;
 
-            case iQuantumTags.QTASK_FAILED_QUBIT_MAP:
+            case QuantumTags.QTASK_FAILED_QUBIT_MAP:
                 QTask.setQTaskStatus(QTask.FAILED_QUBIT_MAP);
-                sendNow(QTask.getBrokerId(), iQuantumTags.QTASK_RETURN, QTask);
+                sendNow(QTask.getBrokerId(), QuantumTags.QTASK_RETURN, QTask);
                 break;
 
             default:
@@ -176,7 +222,7 @@ public class QDatacenter extends SimEntity {
             while (scheduler.isFinishedQTasks()) {
                 QTask QTask = scheduler.getNextFinishedQTask();
                 if (QTask != null) {
-                    sendNow(QTask.getBrokerId(), iQuantumTags.QTASK_RETURN, QTask);
+                    sendNow(QTask.getBrokerId(), QuantumTags.QTASK_RETURN, QTask);
                 }
             }
         }
@@ -184,7 +230,7 @@ public class QDatacenter extends SimEntity {
 
     private void processOtherEvent(SimEvent ev) {
         if (ev == null) {
-            Log.printConcatLine(getName(), ".processOtherEvent(): Error - an event is null.");
+            Log.printlnConcat(getName(), ".processOtherEvent(): Error - an event is null.");
         }
     }
 
@@ -196,18 +242,18 @@ public class QDatacenter extends SimEntity {
 
             // checks whether this qtask has finished or not
             if (QTask.isFinished()) {
-                String name = iQuantum.getEntityName(QTask.getBrokerId());
-                Log.printConcatLine(getName(), ": Warning - QTask #", QTask.getQTaskId(), " owned by ", name,
+                String name = CloudSim.getEntityName(QTask.getBrokerId());
+                Log.printlnConcat(getName(), ": Warning - QTask #", QTask.getQTaskId(), " owned by ", name,
                         " is already completed/finished.");
-                Log.printLine("Therefore, it is not being executed again");
-                Log.printLine();
+                Log.println("Therefore, it is not being executed again");
+                Log.println();
 
                 // NOTE: If a QTask has finished, then it won't be processed.
                 // So, if ack is required, this method sends back a result.
                 // If ack is not required, this method don't send back a result.
                 // Hence, this might cause iQuantum to be hanged since waiting
                 // for this QTask back.
-                sendNow(qBrokerId, iQuantumTags.QTASK_RETURN, QTask);
+                sendNow(qBrokerId, QuantumTags.QTASK_RETURN, QTask);
                 return;
             }
 
@@ -219,6 +265,13 @@ public class QDatacenter extends SimEntity {
 
             // Get the QNode
             QNode qNode = QNodeList.getById(getCharacteristics().getQNodeList(), qNodeId);
+            if (qNode != null && !qNode.isOperational()) {
+                // the QNode is down: hand the QTask straight back so that its broker can place it elsewhere
+                QTask.setQTaskStatus(QTask.FAILED_RESOURCE_UNAVAILABLE);
+                QTask.setAttribute("progress", 0.0);
+                sendNow(qBrokerId, QuantumTags.QTASK_RETURN, QTask);
+                return;
+            }
             // Temporary ignore the transfer time (will be considered in the future)
             double transferTime = 0.0;
 
@@ -227,7 +280,7 @@ public class QDatacenter extends SimEntity {
 
             if(estimatedCompletionTime > 0.0 && !Double.isInfinite(estimatedCompletionTime)) {
                 estimatedCompletionTime += transferTime;
-                send(getId(), estimatedCompletionTime, iQuantumTags.UPDATE_QTASK_PROCESSING);
+                send(getId(), estimatedCompletionTime, QuantumTags.UPDATE_QTASK_PROCESSING);
             }
 
         } catch (Exception e) {
@@ -241,22 +294,22 @@ public class QDatacenter extends SimEntity {
         // if some time passed since last processing
         // R: for term is to allow loop at simulation start. Otherwise, one initial
         // simulation step is skipped and schedulers are not properly initialized
-        if (iQuantum.clock() < 0.111 || iQuantum.clock() >= getLastProcessTime() + iQuantum.getMinTimeBetweenEvents()) {
+        if (CloudSim.clock() < 0.111 || CloudSim.clock() >= getLastProcessTime() + CloudSim.getMinTimeBetweenEvents()) {
             List<? extends QNode> list = getCharacteristics().getQNodeList();
             double smallerTime = Double.MAX_VALUE;
             // for each host...
             for (int i = 0; i < list.size(); i++) {
                 QNode qNode = list.get(i);
-                double time = qNode.updateQTaskProcessing(iQuantum.clock());
+                double time = qNode.updateQTaskProcessing(CloudSim.clock());
                 // what time do we expect that the next qtask will finish?
                 if (time < smallerTime) {
                     smallerTime = time;
                 }
             }
             if (smallerTime != Double.MAX_VALUE) {
-                schedule(getId(), (smallerTime - iQuantum.clock()), iQuantumTags.UPDATE_QTASK_PROCESSING);
+                schedule(getId(), (smallerTime - CloudSim.clock()), QuantumTags.UPDATE_QTASK_PROCESSING);
             }
-            setLastProcessTime(iQuantum.clock());
+            setLastProcessTime(CloudSim.clock());
         }
     }
 

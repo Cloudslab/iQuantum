@@ -1,5 +1,6 @@
 package org.iquantum.utils;
 
+import org.cloudbus.cloudsim.Log;
 import org.iquantum.tasks.QTask;
 
 import java.io.FileWriter;
@@ -19,8 +20,8 @@ public class QTaskExporter {
         QTask QTask;
 
         String indent = "   ";
-        Log.printLine("========== OUTPUT ==========");
-        Log.printLine("QTask ID" + indent + "Status" + indent
+        Log.println("========== OUTPUT ==========");
+        Log.println("QTask ID" + indent + "Status" + indent
                 + "QDCenter" + indent + "QNode ID" + indent + "Execution Time" + indent
                 + "Start Time" + indent + "Finish Time" + indent + "No.Qubits" + indent + "No.Layers" + indent + "No.Shots" + indent + "Cost ($)" + indent + "Application");
 
@@ -30,7 +31,7 @@ public class QTaskExporter {
             Log.print(indent + QTask.getQTaskId() + indent + indent);
             if (QTask.getQTaskStatus() == QTask.SUCCESS) {
                 Log.print("SUCCESS");
-                Log.printLine(indent + indent + QTask.getResourceId()
+                Log.println(indent + indent + QTask.getResourceId()
                         + indent + indent + indent + QTask.getQNodeId()
                         + indent + indent + indent + dft.format(QTask.getActualQPUTime())
                         + indent + indent + indent + indent + dft.format(QTask.getExecStartTime())
@@ -45,7 +46,7 @@ public class QTaskExporter {
             }
             else {
                 Log.print("FAILED");
-                Log.printLine(indent + indent + QTask.getResourceId()
+                Log.println(indent + indent + QTask.getResourceId()
                         + indent + indent + indent + QTask.getQNodeId()
                         + indent + indent + indent + QTask.getQTaskStatusString());
             }

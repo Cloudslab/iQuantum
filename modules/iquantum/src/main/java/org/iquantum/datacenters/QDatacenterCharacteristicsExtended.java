@@ -8,7 +8,7 @@
 package org.iquantum.datacenters;
 
 import org.iquantum.backends.quantum.QNodeMQ;
-import org.iquantum.core.iQuantum;
+import org.cloudbus.cloudsim.core.CloudSim;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ public class QDatacenterCharacteristicsExtended {
     }
 
     public String getResourceName() {
-        return iQuantum.getEntityName(getId());
+        return CloudSim.getEntityName(getId());
     }
 
     /////// GETTERS AND SETTERS ///////

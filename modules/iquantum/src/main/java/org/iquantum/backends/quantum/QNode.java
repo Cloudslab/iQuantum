@@ -44,6 +44,40 @@ public class QNode {
         this.gateSets = gateSets;
         this.qubitTopology = qubitTopology;
         this.QTaskScheduler = QTaskScheduler;
+        this.operational = true;
+        QTaskScheduler.setQNode(this);
+    }
+
+    /** Whether this QNode is up. A failed QNode accepts no QTasks until it is repaired. */
+    private boolean operational;
+
+    /** How many times this QNode has failed during the simulation. */
+    private int failureCount;
+
+    /**
+     * @return {@code true} while the QNode is up, {@code false} after a failure and before its repair
+     */
+    public boolean isOperational() {
+        return operational;
+    }
+
+    /**
+     * Marks the QNode as up or down. Going down increments the failure count.
+     *
+     * @param operational the new state
+     */
+    public void setOperational(boolean operational) {
+        if (this.operational && !operational) {
+            failureCount++;
+        }
+        this.operational = operational;
+    }
+
+    /**
+     * @return how many times this QNode has failed
+     */
+    public int getFailureCount() {
+        return failureCount;
     }
 
 
@@ -121,6 +155,9 @@ public class QNode {
 
     public void setQTaskScheduler(QTaskScheduler QTaskScheduler) {
         this.QTaskScheduler = QTaskScheduler;
+        if (QTaskScheduler != null) {
+            QTaskScheduler.setQNode(this);
+        }
     }
 
     public int getId() {

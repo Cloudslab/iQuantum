@@ -1,0 +1,39 @@
+# A hybrid workflow: classical pre-processing, then entanglement between two labs, then quantum jobs.
+#   bin/iquantum2 simulate scenarios/hybrid-pipeline.yaml
+name: Hybrid pipeline across cloud, network and QPUs
+description: >-
+  Eight classical pre-processing cloudlets run on a two-host datacenter; when the last one finishes, a
+  three-hop repeater chain distributes 20 entangled pairs between two labs; when the last pair arrives,
+  twelve QTasks run on two calibrated IBM devices.
+seed: 7
+workflow: pipeline
+
+classical:
+  datacenters:
+    - {name: Cloud-DC, hosts: 2, pes_per_host: 4, mips_per_pe: 2000, ram_mb: 16384}
+  vms:
+    - {count: 4, mips: 2000, pes: 1, ram_mb: 4096}
+  cloudlets:
+    - {count: 8, length_mi: 40000, pes: 1}
+
+network:
+  nodes:
+    - {name: LabA, coherence_s: 1.0}
+    - {name: R1, coherence_s: 1.0}
+    - {name: R2, coherence_s: 1.0}
+    - {name: LabB, coherence_s: 1.0}
+  links:
+    - {a: LabA, b: R1, km: 30}
+    - {a: R1, b: R2, km: 30}
+    - {a: R2, b: LabB, km: 30}
+  requests:
+    - {from: LabA, to: LabB, pairs: 20, min_fidelity: 0.8, cutoff_s: 0.05}
+
+quantum:
+  datacenters:
+    - name: Quantum-DC
+      nodes:
+        - {name: Oslo, ibm: ibm_oslo}
+        - {name: Nairobi, ibm: ibm_nairobi}
+  qtasks:
+    - {count: 12, qubits: 5, layers: 60, shots: 2048}
