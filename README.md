@@ -1,8 +1,6 @@
 <div align="center">
 
-# iQuantum 2.0.0
-
-### Co-Simulation of Quantum Clouds, Quantum Communication Networks and Fault-Tolerant Quantum Computing, with Digital Twins and Ground-Truth Security Auditing
+# iQuantum2: An Integrated Toolkit with Multi-Architecture, Networking and Fault-Tolerance for Next-Generation Quantum Computing
 
 [![Documentation](https://img.shields.io/badge/docs-iQuantum%202.0-0B3D78?logo=materialformkdocs&logoColor=white)](https://koustavmondal.com/iquantum2-docs/)
 [![Release](https://img.shields.io/badge/release-2.0.0-0B7285)](changelog.md)
