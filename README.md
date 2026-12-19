@@ -171,7 +171,7 @@ The simulation clock advances by each twin's hardware-time estimate, and every Q
 | Quantum and hybrid | `iQuantumExample1`–`8` · `iQuantumHybridExample1`–`4` · `HybridSimulationDemo` |
 | CloudSim 7 | `CloudSimExample1`–`8`, network, container, power, web and more |
 
-Run the tests with `./mvnw test` (358 tests).
+Run the tests with `./mvnw test` (361 tests).
 
 ## Results at a glance
 

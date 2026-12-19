@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+### Added
+- `HybridSimulation.NetworkSide.seed(long)` and `QuantumNetworkEntity.setSeed(long)` set the random seed of the
+  quantum network.
+### Fixed
+- The `seed` of a scenario file now also seeds the quantum network (link attempts, swaps and purification); before,
+  every scenario's network used seed 1.
+- The bundled QPUTwin is reinstalled when the iQuantum2 folder has been moved. Before, its Python environment still
+  pointed at the old folder and the twins could not start (`No module named qputwin_worker`).
+- The Windows installer build extracts uv without `unzip`, which the Windows runners no longer provide.
+
 ## [2.0.0] - 2026-12-06 (iQuantum2)
 ### Added
 - Installers that include a Java runtime, iQuantum2 Studio, every example and QPUTwin: a Windows installer
