@@ -74,7 +74,7 @@ public class ContainerOverbooking {
                     vmSelectionPolicy,
                     containerSelectionPolicy,
                     hostSelectionPolicy,
-                    i, Integer.toString(i), outputFolder);
+                    80, Integer.toString(i), outputFolder);  // overbooking percentile, as in the other container examples (the loop index gave 0, which is invalid)
         }
 
     }
