@@ -85,7 +85,13 @@ stage() {
             chmod 755 "$OUT/input/uv/uv" ;;
         windows)
             fetch "$base/uv-x86_64-pc-windows-msvc.zip" "$OUT/tools/uv-windows.zip"
-            unzip -oq "$OUT/tools/uv-windows.zip" -d "$OUT/tools/uv-windows"
+            # Git Bash on the Windows runners has no unzip; the JDK's jar tool reads zip files too
+            mkdir -p "$OUT/tools/uv-windows"
+            if command -v unzip >/dev/null 2>&1; then
+                unzip -oq "$OUT/tools/uv-windows.zip" -d "$OUT/tools/uv-windows"
+            else
+                (cd "$OUT/tools/uv-windows" && "${JAVA_HOME:+$JAVA_HOME/bin/}jar" xf "$OUT/tools/uv-windows.zip")
+            fi
             cp "$OUT/tools/uv-windows/uv.exe" "$OUT/input/uv/uv.exe" ;;
         mac)
             local target=aarch64-apple-darwin
