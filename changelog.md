@@ -18,8 +18,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   before, it looked in the current folder.
 - Privacy amplification hashed long keys in quadratic time (a QKD run with 10^9 pulses took 44 minutes); it now
   uses a Karatsuba product over GF(2) for long keys and gives exactly the same keys.
-- The quantum brokers removed submitted QTasks in quadratic time, which made runs with a million QTasks take
-  hours; removal is now linear, with the same results.
+- The quantum brokers and the space-shared and multi-QPU schedulers handled their QTask lists in quadratic time,
+  which made runs with a million QTasks take hours; both are now linear, with the same results.
 - CloudSim's `ContainerOverbooking` example passed its loop index as the overbooking percentile (0, which is
   invalid) and stopped at once; it now uses 80, like the other container examples.
 

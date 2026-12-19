@@ -171,13 +171,13 @@ The simulation clock advances by each twin's hardware-time estimate, and every Q
 | Quantum and hybrid | `iQuantumExample1`–`8` · `iQuantumHybridExample1`–`4` · `HybridSimulationDemo` |
 | CloudSim 7 | `CloudSimExample1`–`8`, network, container, power, web and more |
 
-Run the tests with `./mvnw test` (361 tests).
+Run the tests with `./mvnw test` (363 tests).
 
 ## Results at a glance
 
 Evaluated against iQuantum, NetSquid, SeQUeNCe, QuNetSim, Stim, PyMatching 2, Qiskit Aer and analytic theory ([details](https://koustavmondal.com/iquantum2-docs/research/comparison/)):
 
-* **iQuantum.** All 1 152 deterministic rows identical, the published sample reproduced exactly, and 16.1× faster at 1 000 QNodes.
+* **iQuantum.** All 1 152 deterministic rows identical, the published sample reproduced exactly, 95× faster with 100 000 QTasks and 16× faster at 1 000 QNodes.
 * **Twins vs. attribute model.** On 63 QTasks, iQuantum's `layers × shots / CLOPS` model misjudges hardware time by up to 6.7× and has no fidelity; the twins report fidelities down to 0.26.
 * **Twins vs. hardware.** Against GHZ states measured on IBM Nighthawk and Heron r3, IQM Emerald and Rigetti Ankaa-3, the twins keep the order of the two IBM devices but miss absolute fidelity by −0.18 to +0.61, so their results are predictions of each device's calibrated model.
 * **SeQUeNCe and QuNetSim.** Swap fidelity exact to 3.3 × 10⁻¹⁰, 48–1 233× faster per delivered pair than SeQUeNCe, and 552–13 273× more protocol runs per second than QuNetSim.
