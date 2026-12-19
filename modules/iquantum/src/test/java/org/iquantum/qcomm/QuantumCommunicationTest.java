@@ -88,6 +88,27 @@ class QuantumCommunicationTest {
     }
 
     @Test
+    void fastToeplitzHashingGivesTheSameBits() {
+        Random rng = new Random(21);
+        int[][] sizes = {{1, 1}, {63, 1}, {64, 64}, {65, 130}, {500, 120}, {1_000, 999}, {4_097, 2_001},
+                {70_000, 35_000}, {130_001, 64}};
+        for (int[] s : sizes) {
+            for (double density : new double[]{0.02, 0.5}) {
+                int n = s[0];
+                int out = s[1];
+                BitSet in = new BitSet(n + 7);
+                for (int i = 0; i < n + 7; i++) {          // bits beyond n must be ignored
+                    in.set(i, rng.nextDouble() < density);
+                }
+                BitSet t = PostProcessing.diagonals(n, out, n + out);
+                assertEquals(PostProcessing.toeplitzDirect(in, n, out, t), PostProcessing.toeplitzProduct(in, n, out, t),
+                        "n=" + n + " out=" + out + " density=" + density);
+                assertEquals(PostProcessing.toeplitzDirect(in, n, out, t), PostProcessing.toeplitz(in, n, out, n + out));
+            }
+        }
+    }
+
+    @Test
     void toeplitzHashingIsLinear() {
         Random rng = new Random(8);
         BitSet a = new BitSet(500);

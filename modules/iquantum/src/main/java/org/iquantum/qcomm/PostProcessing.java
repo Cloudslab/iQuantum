@@ -162,6 +162,15 @@ public final class PostProcessing {
         if (outLen <= 0) {
             return new BitSet();
         }
+        BitSet t = diagonals(n, outLen, seed);
+        // column by column costs (set bits) x (output words); the polynomial product costs about (words)^1.585
+        double direct = (double) in.cardinality() * (outLen / 64.0 + 1);
+        double product = 40 * Math.pow((n + outLen) / 64.0 + 1, Math.log(3) / Math.log(2));
+        return direct <= product ? toeplitzDirect(in, n, outLen, t) : toeplitzProduct(in, n, outLen, t);
+    }
+
+    /** The {@code n + outLen - 1} diagonals of the Toeplitz matrix, drawn from the public seed. */
+    static BitSet diagonals(int n, int outLen, long seed) {
         Random rng = new Random(seed);
         int len = n + outLen - 1;
         BitSet t = new BitSet(len);
@@ -170,11 +179,98 @@ public final class PostProcessing {
                 t.set(i);
             }
         }
+        return t;
+    }
+
+    /** The hash as a sum of matrix columns, one per set input bit. */
+    static BitSet toeplitzDirect(BitSet in, int n, int outLen, BitSet t) {
         BitSet out = new BitSet(outLen);
         for (int j = in.nextSetBit(0); j >= 0 && j < n; j = in.nextSetBit(j + 1)) {
             out.xor(t.get(n - 1 - j, n - 1 - j + outLen));       // column j: T[i][j] = t[i - j + n - 1]
         }
         return out;
+    }
+
+    /**
+     * The same hash from a polynomial product over GF(2): out[i] = sum_j in[j] t[i + n - 1 - j] is the coefficient
+     * of x^(i + n - 1) in in(x) t(x), so the output is a band of the product, computed by Karatsuba multiplication.
+     */
+    static BitSet toeplitzProduct(BitSet in, int n, int outLen, BitSet t) {
+        long[] a = in.get(0, n).toLongArray();
+        long[] b = t.toLongArray();
+        int m = 32;
+        while (m < Math.max(a.length, b.length)) {
+            m <<= 1;
+        }
+        long[] r = new long[2 * m];
+        karatsuba(java.util.Arrays.copyOf(a, m), 0, java.util.Arrays.copyOf(b, m), 0, m, r, 0);
+        return BitSet.valueOf(r).get(n - 1, n - 1 + outLen);
+    }
+
+    /** r[rOff, rOff + 2m) ^= a[aOff, aOff + m) * b[bOff, bOff + m) over GF(2); m is a power of two. */
+    private static void karatsuba(long[] a, int aOff, long[] b, int bOff, int m, long[] r, int rOff) {
+        if (m <= 32) {
+            long[] table = new long[32];
+            for (int i = 0; i < m; i++) {
+                if (a[aOff + i] != 0) {
+                    fill(table, a[aOff + i]);
+                    for (int j = 0; j < m; j++) {
+                        mul64(table, b[bOff + j], r, rOff + i + j);
+                    }
+                }
+            }
+            return;
+        }
+        int h = m / 2;
+        long[] z0 = new long[m];
+        long[] z2 = new long[m];
+        long[] z1 = new long[m];
+        karatsuba(a, aOff, b, bOff, h, z0, 0);
+        karatsuba(a, aOff + h, b, bOff + h, h, z2, 0);
+        long[] sa = new long[h];
+        long[] sb = new long[h];
+        for (int i = 0; i < h; i++) {
+            sa[i] = a[aOff + i] ^ a[aOff + h + i];
+            sb[i] = b[bOff + i] ^ b[bOff + h + i];
+        }
+        karatsuba(sa, 0, sb, 0, h, z1, 0);
+        for (int i = 0; i < m; i++) {
+            long mid = z1[i] ^ z0[i] ^ z2[i];
+            r[rOff + i] ^= z0[i];
+            r[rOff + h + i] ^= mid;
+            r[rOff + m + i] ^= z2[i];
+        }
+    }
+
+    /** table[2u], table[2u + 1] = low and high words of x * u for every 4-bit u. */
+    private static void fill(long[] table, long x) {
+        for (int u = 0; u < 16; u++) {
+            long lo = 0;
+            long hi = 0;
+            for (int s = 0; s < 4; s++) {
+                if ((u >>> s & 1) != 0) {
+                    lo ^= x << s;
+                    hi ^= s == 0 ? 0 : x >>> (64 - s);
+                }
+            }
+            table[2 * u] = lo;
+            table[2 * u + 1] = hi;
+        }
+    }
+
+    /** r[k], r[k + 1] ^= the 128-bit carry-less product of the tabulated word and y. */
+    private static void mul64(long[] table, long y, long[] r, int k) {
+        long lo = 0;
+        long hi = 0;
+        for (int s = 0; s < 64; s += 4) {
+            int u = (int) (y >>> s) & 15;
+            long tl = table[2 * u];
+            long th = table[2 * u + 1];
+            lo ^= tl << s;
+            hi ^= s == 0 ? th : (th << s) | (tl >>> (64 - s));
+        }
+        r[k] ^= lo;
+        r[k + 1] ^= hi;
     }
 
     /**
