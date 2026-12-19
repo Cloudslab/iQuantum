@@ -4,25 +4,6 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [Unreleased]
-### Added
-- `HybridSimulation.NetworkSide.seed(long)` and `QuantumNetworkEntity.setSeed(long)` set the random seed of the
-  quantum network.
-### Fixed
-- The `seed` of a scenario file now also seeds the quantum network (link attempts, swaps and purification); before,
-  every scenario's network used seed 1.
-- The bundled QPUTwin is reinstalled when the iQuantum2 folder has been moved. Before, its Python environment still
-  pointed at the old folder and the twins could not start (`No module named qputwin_worker`).
-- The Windows installer build extracts uv without `unzip`, which the Windows runners no longer provide.
-- `bin/iquantum2 simulate` finds a `.qasm` file named in a scenario next to the scenario, as Studio and the guide do;
-  before, it looked in the current folder.
-- Privacy amplification hashed long keys in quadratic time (a QKD run with 10^9 pulses took 44 minutes); it now
-  uses a Karatsuba product over GF(2) for long keys and gives exactly the same keys.
-- The quantum brokers and the space-shared and multi-QPU schedulers handled their QTask lists in quadratic time,
-  which made runs with a million QTasks take hours; both are now linear, with the same results.
-- CloudSim's `ContainerOverbooking` example passed its loop index as the overbooking percentile (0, which is
-  invalid) and stopped at once; it now uses 80, like the other container examples.
-
 ## [2.0.0] - 2026-12-06 (iQuantum2)
 ### Added
 - Installers that include a Java runtime, iQuantum2 Studio, every example and QPUTwin: a Windows installer
@@ -76,6 +57,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   QPUTwin, build, install QPUTwin's Python environment and check the installation. The Maven Wrapper (`mvnw`,
   `mvnw.cmd`) builds without a Maven installation, and the launchers use it when Maven is missing.
 - Examples for every new feature, and tests for every new package.
+- `HybridSimulation.NetworkSide.seed(long)` and `QuantumNetworkEntity.setSeed(long)` set the random seed of the
+  quantum network.
 
 ### Changed
 - `QNodeSelectionLottery` computes the tickets of all candidates in one pass (linear instead of quadratic in the
@@ -89,6 +72,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `QuantumSim.init` and `HybridSimulation` start every simulation from CloudSim's default event gap and an
   empty network topology, so consecutive simulations in one JVM no longer affect each other.
 - QTasks can carry named attributes, and QTask schedulers know their QNode.
+- Guava 33.7.2 (was 33.2.1), which fixes a high-severity memory-allocation flaw in deserialisation.
 
 ### Fixed
 - `QNodeSelectionLottery`: when all candidates share one quantum volume or CLOPS value, iQuantum divided by zero, so
@@ -110,6 +94,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   disk and web examples now run to completion.
 - CloudSim's PlanetLab examples run through the launcher even when their traces are inside a jar.
 - Tests: EasyMock 5.7.0 (was 5.3.0), so CloudSim's class mocks also work on JDK 25.
+- The `seed` of a scenario file now also seeds the quantum network (link attempts, swaps and purification); before,
+  every scenario's network used seed 1.
+- The bundled QPUTwin is reinstalled when the iQuantum2 folder has been moved. Before, its Python environment still
+  pointed at the old folder and the twins could not start (`No module named qputwin_worker`).
+- The Windows installer build extracts uv without `unzip`, which the Windows runners no longer provide.
+- `bin/iquantum2 simulate` finds a `.qasm` file named in a scenario next to the scenario, as Studio and the guide do;
+  before, it looked in the current folder.
+- Privacy amplification hashed long keys in quadratic time (a QKD run with 10^9 pulses took 44 minutes); it now
+  uses a Karatsuba product over GF(2) for long keys and gives exactly the same keys.
+- The quantum brokers and the space-shared and multi-QPU schedulers handled their QTask lists in quadratic time,
+  which made runs with a million QTasks take hours; both are now linear, with the same results.
+- CloudSim's `ContainerOverbooking` example passed its loop index as the overbooking percentile (0, which is
+  invalid) and stopped at once; it now uses 80, like the other container examples.
 
 ## [Unreleased]
 ### Added
