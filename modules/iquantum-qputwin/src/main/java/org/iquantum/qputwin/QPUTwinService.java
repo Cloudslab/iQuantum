@@ -431,7 +431,7 @@ public final class QPUTwinService {
         }
 
         /**
-         * Creates or refreshes the QPUTwin environment (uv sync) when its lock file changed.
+         * Creates or refreshes the QPUTwin environment (uv sync) when its lock file changed or the checkout moved.
          *
          * @return the environment's Python
          */
@@ -440,7 +440,8 @@ public final class QPUTwinService {
             Path python = windows() ? venv.resolve("Scripts").resolve("python.exe")
                     : venv.resolve("bin").resolve("python");
             Path stamp = venv.resolve(".iquantum2-sync");
-            String lock = sha256(home.resolve("uv.lock"));
+            // the editable install points at the checkout's absolute path, so a moved checkout needs a new sync
+            String lock = sha256(home.resolve("uv.lock")) + " " + home.toAbsolutePath().normalize();
             try {
                 if (Files.isExecutable(python) && Files.isRegularFile(stamp)
                         && Files.readString(stamp).strip().equals(lock)) {
