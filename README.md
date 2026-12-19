@@ -179,8 +179,9 @@ Evaluated against iQuantum, NetSquid, SeQUeNCe, QuNetSim, Stim, PyMatching 2, Qi
 
 * **iQuantum.** All 1 152 deterministic rows identical, the published sample reproduced exactly, and 16.1× faster at 1 000 QNodes.
 * **Twins vs. attribute model.** On 63 QTasks, iQuantum's `layers × shots / CLOPS` model misjudges hardware time by up to 6.7× and has no fidelity; the twins report fidelities down to 0.26.
+* **Twins vs. hardware.** Against GHZ states measured on IBM Nighthawk and Heron r3, IQM Emerald and Rigetti Ankaa-3, the twins keep the order of the two IBM devices but miss absolute fidelity by −0.18 to +0.61, so their results are predictions of each device's calibrated model.
 * **SeQUeNCe and QuNetSim.** Swap fidelity exact to 3.3 × 10⁻¹⁰, 48–1 233× faster per delivered pair than SeQUeNCe, and 552–13 273× more protocol runs per second than QuNetSim.
-* **Stim + PyMatching 2.** Union-find threshold 0.091 against 0.095 for MWPM, at 0.70–1.15× PyMatching's per-core throughput.
+* **Stim + PyMatching 2.** Union-find threshold 0.091 against 0.095 for MWPM, at 0.56–1.15× PyMatching's per-core throughput across two runs.
 * **Audit.** A photon-number-splitting attack left Eve 62 % of the raw key that a no-decoy analysis accepted; the audit flagged it.
 
 ## Publications
