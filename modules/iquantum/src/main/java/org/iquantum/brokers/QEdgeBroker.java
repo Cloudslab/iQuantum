@@ -131,8 +131,8 @@ public class QEdgeBroker extends QBroker{
         }
         // If this task is submitted to Edge Layer, it can be offloaded to Cloud Layer
         sendNow(getCloudGateway().getId(),QuantumTags.OFFLOAD_QTASK_FROM_EDGE, failedQTasks);
-        getQTaskList().removeAll(submittedQTasks);
-        getQTaskList().removeAll(failedQTasks);
+        getQTaskList().removeAll(new java.util.HashSet<>(submittedQTasks));   // QTasks compare by identity; a set keeps this linear
+        getQTaskList().removeAll(new java.util.HashSet<>(failedQTasks));   // QTasks compare by identity; a set keeps this linear
     }
 
     public void setEdgeGateway(EdgeGateway edgeGateway) {

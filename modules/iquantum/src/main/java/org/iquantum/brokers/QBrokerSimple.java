@@ -249,7 +249,7 @@ public class QBrokerSimple extends QBroker {
                 submittedQTasks.add(QTask);
             }
         }
-        getQTaskList().removeAll(submittedQTasks);
+        getQTaskList().removeAll(new java.util.HashSet<>(submittedQTasks));   // QTasks compare by identity; a set keeps this linear
     }
 
     protected boolean verifyConstraints(QNode qNode, QTask QTask, List<QTask> submittedQTasks){

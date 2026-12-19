@@ -237,7 +237,7 @@ public class QBrokerMQ extends SimEntity {
                 submittedQTasks.add(QTask);
             }
         }
-        getQTaskList().removeAll(submittedQTasks);
+        getQTaskList().removeAll(new java.util.HashSet<>(submittedQTasks));   // QTasks compare by identity; a set keeps this linear
     }
 
     private boolean verifyConstraints(QNodeMQ qNode, QTask QTask, List<QTask> submittedQTasks){

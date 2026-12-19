@@ -132,8 +132,8 @@ public class QCloudBroker extends QBroker{
                 // If this task is submitted to Edge Layer, it can be offloaded to Cloud Layer
             }
         }
-        getQTaskList().removeAll(submittedQTasks);
-        getQTaskList().removeAll(failedQTasks);
+        getQTaskList().removeAll(new java.util.HashSet<>(submittedQTasks));   // QTasks compare by identity; a set keeps this linear
+        getQTaskList().removeAll(new java.util.HashSet<>(failedQTasks));   // QTasks compare by identity; a set keeps this linear
     }
 
     protected void processQTaskOffload(SimEvent ev) {
