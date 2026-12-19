@@ -70,6 +70,25 @@ class ReportTest {
     }
 
     @Test
+    void simulateFindsQasmFilesNextToTheScenario(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("bell.qasm"), "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\n"
+                + "h q[0];\ncx q[0],q[1];\nmeasure q -> c;\n");
+        Path scenario = dir.resolve("bell.yaml");
+        Files.writeString(scenario, """
+                name: Bell from a file
+                quantum:
+                  datacenters:
+                    - name: Lab
+                      nodes: [{name: Oslo, ibm: ibm_oslo}]
+                  qtasks:
+                    - {count: 2, shots: 100, qasm: bell.qasm}
+                """);
+        Path out = dir.resolve("out");
+        Simulate.main(new String[]{scenario.toString(), "--out", out.toString(), "--no-pdf"});   // run from another folder
+        assertTrue(Files.readString(out.resolve("results.csv")).lines().count() > 2, "the two QTasks ran");
+    }
+
+    @Test
     void pipelineStagesFollowEachOtherOnTheClock() throws Exception {
         RunRecord r = ScenarioRunner.run(ScenarioLoader.load(SCENARIOS.resolve("hybrid-pipeline.yaml")));
         assertEquals(8, r.cloudlets().size());

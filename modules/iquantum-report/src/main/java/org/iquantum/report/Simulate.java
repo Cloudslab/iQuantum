@@ -55,7 +55,7 @@ public final class Simulate {
         String text = Files.readString(file);
         Scenario s;
         try {
-            s = ScenarioLoader.parse(text);
+            s = ScenarioLoader.parse(text, file.toAbsolutePath().getParent());     // .qasm files next to the scenario
         } catch (IllegalArgumentException e) {
             System.err.println("Invalid scenario " + file + ": " + e.getMessage());
             System.exit(2);
