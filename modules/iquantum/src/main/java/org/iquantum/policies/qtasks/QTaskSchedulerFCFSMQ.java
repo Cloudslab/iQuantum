@@ -65,16 +65,14 @@ public class QTaskSchedulerFCFSMQ extends QTaskScheduler {
 
         // Check waiting qtasks
         if (!getQTaskWaitingList().isEmpty()) {
-            for (int i = 0; i < finished; i++) {
-                toRemove.clear();
-                for (ResQTask rql : getQTaskWaitingList()) {
-                    rql.setQTaskStatus(QTask.RUNNING);
-                    getQTaskExecList().add(rql);
-                    toRemove.add(rql);
-                    break;
-                }
-                getQTaskWaitingList().removeAll(toRemove);
+            // the first QTask in the queue takes each freed place; moving them in one step keeps this linear
+            List<ResQTask> waiting = getQTaskWaitingList();
+            List<ResQTask> started = waiting.subList(0, Math.min(finished, waiting.size()));
+            for (ResQTask rql : started) {
+                rql.setQTaskStatus(QTask.RUNNING);
+                getQTaskExecList().add(rql);
             }
+            started.clear();
         }
 
         // Estimate finish time of qtasks
