@@ -138,6 +138,15 @@ public class QuantumNetworkEntity extends SimEntity {
         this.rng = new Random(seed);
     }
 
+    /**
+     * Restarts the random sequence of link attempts, swaps and purifications; call it before the simulation starts.
+     *
+     * @param seed the new random seed
+     */
+    public void setSeed(long seed) {
+        rng.setSeed(seed);
+    }
+
     /** The generation queue of a channel (channels may be added to the topology after this entity exists). */
     private ChannelQueue queue(QuantumNetwork.Channel c) {
         return queues.computeIfAbsent(c, k -> new ChannelQueue());

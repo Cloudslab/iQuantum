@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -51,6 +52,21 @@ class ReportTest {
         assertThrows(IllegalArgumentException.class, () -> ScenarioLoader.parse("workflow: sometimes\nqkd: [{}]"));
         assertThrows(IllegalArgumentException.class,
                 () -> ScenarioLoader.parse("classical: {cloudlets: [{count: 1}]}"));
+    }
+
+    /** The time of the last pair of each request in the metropolitan mesh, run with the given seed. */
+    private static List<Double> meshWithSeed(int seed) throws Exception {
+        String text = Files.readString(SCENARIOS.resolve("repeater-mesh.yaml"))
+                .replace("seed: 3", "seed: " + seed);
+        RunRecord r = ScenarioRunner.run(ScenarioLoader.parse(text));
+        return r.requests().stream().map(q -> q.delivered().stream().mapToDouble(RunRecord.Pair::time).max()
+                .orElseThrow()).toList();
+    }
+
+    @Test
+    void theScenarioSeedReachesTheNetwork() throws Exception {
+        assertEquals(meshWithSeed(3), meshWithSeed(3), "same seed, same network run");
+        assertNotEquals(meshWithSeed(3), meshWithSeed(4), "another seed, another network run");
     }
 
     @Test

@@ -214,6 +214,29 @@ class QuantumNetworkTest {
         assertEquals(25, result.entanglementRequests().get(0).getDelivered().size());
     }
 
+    /** Duration of one 40 + 40 km request for 25 pairs with the given network seed (null: the default seed). */
+    private static double networkDuration(Long seed) {
+        HybridSimulation.Result result = HybridSimulation.builder("qnet-seed").quiet(true)
+                .network(n -> {
+                    if (seed != null) {
+                        n.seed(seed);
+                    }
+                    n.addNode("Alice", 1.0).addNode("Repeater", 1.0).addNode("Bob", 1.0);
+                    n.connect("Alice", "Repeater", 40).connect("Repeater", "Bob", 40);
+                    n.request("Alice", "Bob", 25);
+                })
+                .run();
+        assertTrue(result.allSucceeded());
+        return result.entanglementRequests().get(0).getDuration();
+    }
+
+    @Test
+    void theNetworkSeedChangesTheRunAndRepeatsIt() {
+        assertEquals(networkDuration(null), networkDuration(1L), 0.0);      // the default seed is 1
+        assertEquals(networkDuration(7L), networkDuration(7L), 0.0);        // the same seed repeats the run
+        assertTrue(networkDuration(7L) != networkDuration(8L));             // another seed gives another run
+    }
+
     @Test
     void deliveredEntanglementCanTriggerQuantumWork() {
         List<Double> started = new ArrayList<>();

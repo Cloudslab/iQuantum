@@ -212,6 +212,7 @@ public final class ScenarioRunner {
         void network(HybridSimulation.NetworkSide n) {
             qkdOnce();
             Scenario.Network ns = s.network();
+            n.seed(s.seed());
             for (Scenario.NetNode v : ns.nodes()) {
                 n.addNode(v.name(), v.coherenceSeconds());
             }

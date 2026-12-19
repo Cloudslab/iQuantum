@@ -548,6 +548,17 @@ public final class HybridSimulation {
         }
 
         /**
+         * Sets the random seed of the network (link attempts, swaps, purification); the default is 1.
+         *
+         * @param seed the random seed
+         * @return this side
+         */
+        public NetworkSide seed(long seed) {
+            entity.setSeed(seed);
+            return this;
+        }
+
+        /**
          * Adds a node with perfect swaps.
          *
          * @param name                   the node name
